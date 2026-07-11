@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StreetScéal — Drogheda</title>
+
+  <!-- MindAR + A-Frame for image tracking -->
+  <script src="./aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+  <!-- Wwise Web sound engine — used only by stops with a wwiseEvent flag.
+       Module config must be defined BEFORE StreetScealWwise.js loads. -->
+  <script>
+    var Module = {
+      print: (text) => console.log('[Wwise]', text),
+      printErr: (text) => console.error('[Wwise]', text),
+      onRuntimeInitialized: () => { window._wwiseReady = true; }
+    };
+  </script>
+  <script src="./StreetScealTest.js"></script>
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 1 — ENTRY
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-entry">
+  <div class="entry-rule"></div>
+  <p class="entry-eyebrow">Drogheda · Co. Louth</p>
+  <h1 class="entry-title">Street<br><em>Scéal</em></h1>
+  <p class="entry-subtitle">Walk the streets of Drogheda. The stories are already there.</p>
+  <p class="entry-location">53°43′N · 6°21′W</p>
+  <button class="btn-primary" id="btn-enter" onclick="enterTrail()">Begin the trail</button>
+  <p class="entry-copyright">© 2026 StreetScéal. All rights reserved.</p>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 2 — TRAIL MAP / STOP LIST
+══════════════════════════════════════════════ -->
+<div class="screen hidden" id="screen-trail" style="justify-content:flex-start; overflow-y:auto;">
+  <div class="trail-header">
+    <a class="all-trails-link" href="./map.html">&larr; All trails</a>
+    <div class="trail-header-row">
+      <span class="trail-header-title">Town <em>Trail</em></span>
+      <span class="trail-header-count" id="trail-count"></span>
+    </div>
+  </div>
+
+  <div class="trail-list" id="trail-list"></div>
+
+  <div class="gps-bar">
+    <div class="gps-icon" id="gps-icon"></div>
+    <span class="gps-text" id="gps-text">Requesting location…</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 3 — STOP DETAIL
+══════════════════════════════════════════════ -->
+<div class="screen hidden" id="screen-stop" style="justify-content:flex-start; overflow-y:auto;">
+  <div class="stop-header">
+    <button class="back-btn" onclick="showScreen('trail')">&larr; Trail</button>
+    <p class="stop-detail-eyebrow" id="detail-eyebrow"></p>
+    <h2 class="stop-detail-title" id="detail-title"></h2>
+    <p class="stop-detail-subtitle" id="detail-subtitle"></p>
+  </div>
+  <div class="stop-body">
+    <p class="stop-lore" id="detail-lore"></p>
+    <p class="stop-text" id="detail-text"></p>
+
+    <div class="location-image-block" id="location-image-block">
+      <div class="location-image-frame" id="location-image-frame">
+        <!-- JS fills this with either an <img> or a placeholder -->
+      </div>
+      <p class="location-image-caption" id="location-image-caption"></p>
+    </div>
+
+    <div class="street-view-block" id="street-view-block" style="display:none;">
+      <p class="audio-label">Virtual visit — Street View</p>
+      <div class="street-view-frame" id="street-view-frame"></div>
+      <p class="street-view-caption">Drag to look around — this is the real street, today.</p>
+    </div>
+
+    <div class="voice-toggle-block" id="voice-toggle-block" style="display:none;">
+      <p class="audio-label">Choose a testimony to hear over the soundscape</p>
+      <div class="voice-choice-row">
+        <button class="voice-choice-btn" id="voice-btn-maura" onclick="selectVoice('maura')">Maura's story</button>
+        <button class="voice-choice-btn" id="voice-btn-michael" onclick="selectVoice('michael')">Michael's story</button>
+      </div>
+    </div>
+
+    <div class="audio-block">
+      <p class="audio-label" id="audio-label">Archive audio</p>
+      <div class="audio-player">
+        <button class="audio-play-btn" onclick="toggleAudio()" id="audio-btn" aria-label="Play">
+          <svg id="play-icon" width="14" height="16" viewBox="0 0 14 16" fill="none">
+            <path d="M2 1l11 7-11 7V1z" fill="#f3ecd9"/>
+          </svg>
+          <svg id="pause-icon" width="14" height="16" viewBox="0 0 14 16" fill="none" style="display:none">
+            <rect x="1" y="1" width="4" height="14" fill="#f3ecd9"/>
+            <rect x="9" y="1" width="4" height="14" fill="#f3ecd9"/>
+          </svg>
+        </button>
+        <div class="audio-waveform" id="waveform"></div>
+        <span class="audio-duration" id="audio-dur">0:00</span>
+      </div>
+    </div>
+
+    <div class="callout-block" id="callout-block" style="display:none;">
+  <p class="audio-label">Got a story of your own?</p>
+  <a class="all-trails-link" href="contact.html?stop=connollys-shop">Got a Connolly's story? Tell us →</a>
+</div>
+
+    <button class="ar-launch-btn" onclick="launchAR()">
+      <svg class="ar-icon" viewBox="0 0 24 24" fill="none" stroke="#f3ecd9" stroke-width="1.5">
+        <path d="M2 8V4h4M18 4h4v4M2 16v4h4M18 20h4v-4"/>
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M12 5v2M12 17v2M5 12H3M21 12h-2"/>
+      </svg>
+      Open in AR
+    </button>
+    <p class="ar-note">Point your camera at the image at this location.<br>Audio plays automatically.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 4 — AR VIEW
+══════════════════════════════════════════════ -->
+<div class="screen hidden" id="screen-ar">
+  <div id="ar-scene-container">
+    <!-- A-Frame scene injected here by JS -->
+  </div>
+  <div class="ar-ui-overlay">
+   <div class="ar-top-bar">
+  <span class="ar-stop-name" id="ar-stop-name"></span>
+  <button class="ar-close-btn" onclick="stopARAudio()" id="ar-audio-btn">⏸ Audio</button>
+  <button class="ar-close-btn" onclick="closeAR()">Close</button>
+</div>
+    <div class="ar-frame-corner tl"></div>
+    <div class="ar-frame-corner tr"></div>
+    <div class="ar-frame-corner bl"></div>
+    <div class="ar-frame-corner br"></div>
+    <p class="ar-hint">Aim camera at the image</p>
+    <div class="voice-toggle-block ar-voice-toggle" id="voice-toggle-block-ar" style="display:none;">
+      <p class="voice-drag-label-ar">Choose a testimony</p>
+      <div class="voice-choice-row">
+        <button class="voice-choice-btn" id="voice-btn-maura-ar" onclick="selectVoice('maura')">Maura's story</button>
+        <button class="voice-choice-btn" id="voice-btn-michael-ar" onclick="selectVoice('michael')">Michael's story</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+// ── Trail data ──────────────────────────────────────────────────────
+// Replace lat/lng with real coordinates; audioSrc/imageSrc with real files
+const STOPS = [
+  {
+    id: 'white-horse',
+    number: '01',
+    name: 'The White Horse Hotel',
+    subtitle: 'West Street, Drogheda · now The Marcy Hotel',
+    era: '1963',
+    description: 'Where Brendan Behan held court',
+    lore: '"He was sitting there at the bar, large as life. That was Brendan." — Paul Murphy, former editor, Drogheda Independent.',
+    text: 'In the summer of 1963, a young journalist walked into the White Horse Hotel on West Street to interview a man who had already become a legend. Paul Murphy, then working for the Drogheda Independent, found Brendan Behan at the bar. What followed was a conversation that stayed with him for sixty years.',
+    audioLabel: 'Paul Murphy, 2020',
+    audioDuration: '4:12',
+    lat: 53.715028,
+    lng: -6.353767,
+    tags: ['oral history', 'literary', '1963'],
+    // In a real build: audioSrc points to your actual .mp3 file
+    // imageSrc points to your .mind target file for AR tracking
+    audioSrc: './audio/white-horse.mp3',
+    imageSrc: './targets/white-horse.mind',
+    locationImage: './assets/images/white-horse.jpg'
+  },
+  {
+    id: 'connollys-shop',
+    number: '02',
+    name: "Connolly's Shop",
+    subtitle: 'Shop Street, Drogheda · now Wogan Interiors',
+    era: '1940s–60s',
+    description: 'Commerce, community, memory',
+    lore: `"You'd go in for one thing and come out knowing everything that had happened in the town that week." — Maura Byrne, Louth Archives OHA/0112(1).`,
+    text: `Michael Byrne worked in Connolly Brothers on Shop Street. His wife Maura remembers the rhythms of a community mapped onto its streets and seasons. This work draws directly from their recorded testimony, held in the Louth County Archives.`,
+    audioLabel: "Soundscape, composed from Maura & Michael's testimony",
+    audioDuration: '6:38',
+    lat: 53.713760,
+    lng: -6.349491,
+    streetView: {
+      // Using the shop's own coordinates for both viewpoint and target —
+      // StreetViewService searches a 30m radius for the nearest real
+      // panorama and auto-computes heading toward the target, so this
+      // doesn't need to be pixel-perfect. Worth checking the resulting
+      // angle once live and nudging viewpointLat/Lng if it's not facing
+      // the shopfront cleanly (see St Laurence's Gate for an example of
+      // a refined viewpoint).
+      viewpointLat: 53.713760,
+      viewpointLng: -6.349491,
+      targetLat: 53.713760,
+      targetLng: -6.349491
+    },
+    tags: ['oral history', 'archive', 'commerce'],
+    wwiseSoundscapeEvent: 'StreetSceal_PlaySoundscape', // ambient bed, independently playable
+    voiceToggle: true, // shows the Maura/Michael buttons, each independently playable via the testimony event + voiceChoice RTPC
+    contactCallout: true, // shows "Got a Connolly's story? Tell us" link 
+    imageSrc: './targets/connollys-shop.mind',
+    locationImage: './assets/images/wogans.jpg'
+  },
+  {
+    id: 'millmount',
+    number: '03',
+    name: 'Millmount',
+    subtitle: 'Millmount Square, Drogheda',
+    era: 'Ancient–present',
+    description: 'The mound that remembers everything',
+    lore: 'Neolithic passage tomb. Viking settlement. Cromwellian siege. 1922 Civil War shelling. Every layer still present beneath the surface.',
+    text: 'Stand at Millmount and you stand on five thousand years of continuous human presence. The mound has been a burial site, a military fortification, a signal tower, and a site of political violence. It is now a museum. The town grew around it, grew from it, and cannot be understood without it.',
+    audioLabel: 'Millmount ambient soundscape',
+    audioDuration: '3:20',
+    lat: 53.711665,
+    lng: -6.349454,
+    tags: ['landscape', 'history', 'archaeology'],
+    audioSrc: null,
+    imageSrc: './targets/millmount.mind',
+    locationImage: './assets/images/millmount.jpg'
+  },
+  {
+    id: 'laurence-gate',
+    number: '04',
+    name: "St Laurence's Gate",
+    subtitle: 'Laurence Street, Drogheda',
+    era: '13th century',
+    description: 'The last gate of the walled town',
+    lore: 'One of only two surviving gates of the medieval walls that once enclosed the entire settlement. The road through it has not changed in eight hundred years.',
+    text: "The barbican of St Laurence's Gate is the finest surviving example of a medieval town gate in Ireland. Generations have passed through this arch — merchants, pilgrims, soldiers, townspeople. To walk beneath it is to pass through every century at once.",
+    audioLabel: 'Archival soundscape — medieval Drogheda',
+    audioDuration: '2:55',
+    lat: 53.715960,
+    lng: -6.347152,
+    streetView: {
+      // Confirmed correct position and heading from the virtual-visit
+      // prototype — viewpoint sits south-southwest of the gate so the
+      // camera faces it directly rather than standing underneath it.
+      viewpointLat: 53.715778,
+      viewpointLng: -6.347269,
+      targetLat: 53.715960,
+      targetLng: -6.347152
+    },
+    tags: ['medieval', 'architecture', 'landscape'],
+    audioSrc: null,
+    imageSrc: './targets/laurences-gate.mind',
+    locationImage: './assets/images/laurence-gate.jpg'
+  },
+  {
+    id: 'st-peters-church-of-ireland',
+    number: '05',
+    name: `St Peter's Church of Ireland`,
+    subtitle: "Peter's Hill, Drogheda",
+    era: '1649–present',
+    description: 'Burned in the siege, rebuilt, full of strange and remarkable graves',
+    lore: `During the Siege of Drogheda in 1649, a group of defenders barricaded themselves in the steeple of the medieval church that stood here. Cromwell's forces set it alight. None survived.`,
+    text: `This is not the church most visitors come to Drogheda looking for — that is the Catholic St Peter's on West Street, with its shrine to Oliver Plunkett. This St Peter's, on Peter's Hill, is older and carries its own scars. During Cromwell's siege of the town in September 1649, defenders who barricaded themselves in the steeple were burned alive when Parliamentary forces set the church on fire. Around two thousand people died across the town in the storming that followed — soldiers and civilians alike, in a massacre that has never been forgotten.
+
+Oliver Plunkett was twenty-four years old in 1649, already two years into his training for the priesthood in Rome, having left Ireland specifically because Cromwell's regime was closing in on Catholic education and worship at home. The two stories — the burning steeple here, and the martyrdom that waited for Plunkett thirty-two years later at Tyburn — are not directly connected, but they rise from the same current: a century of conquest and persecution that shaped, and eventually claimed, a generation of Irish Catholic lives.
+
+The present church, rebuilt in Georgian style and consecrated in 1753, holds its own quieter histories. In the churchyard stands a sixteenth-century cadaver stone from the tomb of Sir Edmond Goldyng and his wife Elizabeth Fleming, carved with two shrouded skeletal figures — a rare survival of a memento mori tradition more common on the European continent than in Ireland. Buried here too is John Duggan, a Drogheda man who survived the Charge of the Light Brigade at Balaklava during the Crimean War, and who later served as sexton of this very church until his death in 1881.`,
+    audioLabel: "St Peter's Church of Ireland — fire, faith, and forgotten graves",
+    audioDuration: '0:00',
+    wwiseEvent: 'StreetSceal_PlayStPeters', // flags this stop as using the Wwise engine instead of a plain audio file
+    lat: 53.716747,
+    lng: -6.350144,
+    tags: ['cromwell', 'siege', 'graves'],
+    audioSrc: null,
+    imageSrc: null,
+    locationImage: './assets/images/st-peters-coi.jpg'
+  },
+  {
+    id: 'siena-convent',
+    number: '06',
+    name: 'Siena Convent',
+    subtitle: 'Cord Road, Drogheda',
+    era: '1796–1994',
+    description: 'Nearly two centuries guarding a relic',
+    lore: `The head of Oliver Plunkett was kept by the Dominican nuns of Siena, founded by his own grand-niece Sister Catherine Plunkett. During the War of Independence, armed volunteers stood guard for fear the relic would be seized.`,
+    text: `The Dominican community at Siena was founded in 1722 by Sister Catherine Plunkett, grand-niece of Oliver Plunkett, beginning life in a mud cabin on the south side of the Boyne before moving to a more substantial house on Dyer Street. It was here, around 1725, that the nuns received the relic of Plunkett's head, brought back from Rome forty years after his martyrdom — and for decades the sisters lived quietly, often disguising their community as a boarding house for women to avoid the attention of the authorities during the Penal years.
+
+In 1796, the growing community moved to a permanent convent on Cord Road, where they would remain for nearly two centuries. That secrecy did not end with the eighteenth century. During the War of Independence, with the Black and Tans active in the town, armed republican volunteers were positioned around the Siena community to defend the relic against seizure or desecration. [PLACEHOLDER — confirm and insert exact detail from the Bureau of Military History witness statement naming a Murray family relative among those who stood guard, once located and verified in the BMH archive.] Within months, in June 1921, the relic was formally translated to its present shrine in St Peter's Church, just ahead. The Cord Road convent itself continued until a fire in 1994 forced the community to relocate to The Twenties, where they remain today.`,
+    audioLabel: 'Siena Convent — the long watch',
+    audioDuration: '0:00',
+    lat: 53.717150,
+    lng: -6.346015,
+    tags: ['relic', 'war of independence'],
+    audioSrc: null,
+    imageSrc: null,
+    locationImage: null
+  },
+  {
+    id: 'st-peters',
+    number: '07',
+    name: `St Peter's Church`,
+    subtitle: 'West Street, Drogheda',
+    era: '1921–present',
+    description: `The National Shrine`,
+    lore: `A relic of the True Cross, gifted by St Bavo's Cathedral in Ghent in 2009, connects this church directly to Belgium.`,
+    text: `The head of Saint Oliver Plunkett, Archbishop of Armagh, has been enshrined at St Peter's Church since 1921. Also on display is the door of the condemned cell from Newgate Prison, London.`,
+    audioLabel: `St Peter's Church — the shrine`,
+    audioDuration: '0:00',
+    lat: 53.715034,
+    lng: -6.352422,
+    tags: ['shrine'],
+    audioSrc: './audio/GoodLuckYoungSage.wav',
+    imageSrc: './targets/st-peters.mind',
+    locationImage: './assets/images/st-peters.jpg'
+  },
+  {
+    id: 'quayside',
+    number: '08',
+    name: 'The Quayside',
+    subtitle: 'West Gate, River Boyne, Drogheda',
+    era: '1826–1902',
+    description: `The Steampacket era — a link to the Diaspora Trail`,
+    lore: `The Town of Drogheda made her maiden voyage to Liverpool on 26 November 1826, the crossing taking fourteen hours. Within a generation it was a daily service. Branigan's Point on the river still carries the name of the man who once commanded these ships.`,
+    text: `In July 1825 the Drogheda Steam Packet Company was formed, and within a year the paddle steamer Town of Drogheda was making the crossing to Liverpool — fourteen hours that changed how the town connected to the world. By 1849 the route ran daily. Ships sailed from this quay to Liverpool and Glasgow for the better part of eighty years, carrying cattle, linen yarn, passengers, and the ordinary traffic of people leaving. Not every crossing ended safely: on 13 April 1847, the Grainne Ueile left Liverpool for Drogheda carrying grain urgently needed for a starving country, and caught fire north of Lambay Island. In the scramble for the lifeboats, several passengers drowned. A fishing smack, the Bessy of Ringsend, rescued sixty-eight survivors, though her master died attempting one final rescue. This stop connects the Town Trail to the Diaspora Trail — the same crossing, the same quay, the same fourteen hours to Liverpool.`,
+    audioLabel: 'Quayside — the Steampacket years',
+    audioDuration: '0:00',
+    lat: 53.713810,
+    lng: -6.348835,
+    tags: ['diaspora trail', 'linking stop', 'steampacket'],
+    audioSrc: null,
+    imageSrc: './targets/quayside.mind',
+    locationImage: './assets/images/quayside.jpg'
+  }
+];
+
+// ── State ────────────────────────────────────────────────────────────
+let currentScreen = 'entry';
+let currentStop = null;
+let userLat = null;
+let userLng = null;
+let gpsWatchId = null;
+let visitedStops = new Set();
+let audioPlaying = false;
+let audioTick = null;
+let audioSeconds = 0;
+
+// ── Audio unlock for mobile ──────────────────────────────────────────
+function unlockAudio() {
+  if (!window._audio) window._audio = new Audio();
+  window._audio.play().catch(() => {});
+  window._audio.pause();
+  window._audio.currentTime = 0;
+  document.removeEventListener('touchstart', unlockAudio);
+}
+document.addEventListener('touchstart', unlockAudio);
+
+// ── Screen management ────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  const el = document.getElementById('screen-' + name);
+  if (el) el.classList.remove('hidden');
+  currentScreen = name;
+}
+
+let _toastStopId = null;
+
+function showToast(msg, stopId, duration = 4000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  _toastStopId = stopId || null;
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+document.getElementById('toast').addEventListener('click', () => {
+  if (_toastStopId) openStop(_toastStopId);
+});
+
+// ── Entry ────────────────────────────────────────────────────────────
+function enterTrail() {
+  window._audio = new Audio();
+  buildTrailList();
+  showScreen('trail');
+  startGPS();
+}
+
+// ── Trail list ───────────────────────────────────────────────────────
+function buildTrailList() {
+  const list = document.getElementById('trail-list');
+  list.innerHTML = '';
+  STOPS.forEach(stop => {
+    const card = document.createElement('div');
+    card.className = 'stop-card';
+    card.id = 'card-' + stop.id;
+    card.innerHTML = `
+      <span class="stop-number">${stop.number}</span>
+      <div class="stop-info">
+        <p class="stop-name">${stop.name}</p>
+        <p class="stop-description">${stop.description}</p>
+        <p class="stop-meta">${stop.tags.join(' · ')}</p>
+      </div>
+      <div class="stop-proximity" id="prox-${stop.id}">
+        <span class="proximity-dot"></span>—
+      </div>`;
+    card.onclick = () => openStop(stop.id);
+    list.appendChild(card);
+  });
+  updateTrailCount();
+}
+
+function updateTrailCount() {
+  document.getElementById('trail-count').textContent =
+    `${visitedStops.size} of ${STOPS.length} visited`;
+}
+
+// ── GPS ──────────────────────────────────────────────────────────────
+function startGPS() {
+  if (!navigator.geolocation) {
+    setGPSStatus(false, 'Geolocation not available on this device');
+    return;
+  }
+  setGPSStatus(false, 'Finding your location…');
+  gpsWatchId = navigator.geolocation.watchPosition(
+    pos => {
+      userLat = pos.coords.latitude;
+      userLng = pos.coords.longitude;
+      setGPSStatus(true, 'Location active');
+      updateProximity();
+    },
+    err => {
+      setGPSStatus(false, 'Location unavailable — enable GPS to unlock stops');
+    },
+    { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+  );
+}
+
+function setGPSStatus(active, msg) {
+  document.getElementById('gps-icon').className = 'gps-icon' + (active ? ' active' : '');
+  document.getElementById('gps-text').textContent = msg;
+}
+
+function distance(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 +
+            Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) *
+            Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function updateProximity() {
+  if (userLat === null) return;
+  STOPS.forEach(stop => {
+    const d = distance(userLat, userLng, stop.lat, stop.lng);
+    const card = document.getElementById('card-' + stop.id);
+    const prox = document.getElementById('prox-' + stop.id);
+    const near = d < 80; // within 80m
+    const dot = near ? '<span class="proximity-dot near"></span>' : '<span class="proximity-dot"></span>';
+    if (near) {
+      card.classList.add('active');
+      prox.innerHTML = dot + 'You are here';
+      if (!visitedStops.has(stop.id)) showToast(`${stop.name} — tap to explore`, stop.id);
+    } else {
+      const label = d < 1000 ? Math.round(d) + 'm' : (d/1000).toFixed(1) + 'km';
+      prox.innerHTML = dot + label;
+    }
+  });
+}
+
+// ── Stop detail ──────────────────────────────────────────────────────
+function openStop(id) {
+  const stop = STOPS.find(s => s.id === id);
+  if (!stop) return;
+  currentStop = stop;
+  visitedStops.add(id);
+  updateTrailCount();
+  logEvent('stop', id);
+
+  document.getElementById('detail-eyebrow').textContent = stop.era + ' · ' + stop.subtitle;
+  document.getElementById('detail-title').textContent = stop.name;
+  document.getElementById('detail-subtitle').textContent = stop.description;
+  document.getElementById('detail-lore').textContent = stop.lore;
+  document.getElementById('detail-text').textContent = stop.text;
+  document.getElementById('audio-label').textContent = stop.audioLabel || 'Archive audio';
+  document.getElementById('audio-dur').textContent = stop.audioDuration;
+  buildWaveform();
+  resetAudio();
+  renderLocationImage(stop);
+  renderStreetView(stop);
+
+  // Voice buttons only apply to stops with an independent Maura/Michael
+  // testimony choice. Reset to "not playing, no voice selected" each
+  // time the stop is opened fresh — all three (soundscape, Maura,
+  // Michael) start silent and are opted into individually.
+  document.getElementById('voice-toggle-block').style.display = stop.voiceToggle ? 'block' : 'none';
+  document.getElementById('callout-block').style.display = stop.contactCallout ? 'block' : 'none';
+  if (stop.voiceToggle) {
+    voiceSelected = null;
+    document.getElementById('voice-btn-maura').classList.remove('active');
+    document.getElementById('voice-btn-michael').classList.remove('active');
+    document.getElementById('voice-btn-maura-ar').classList.remove('active');
+    document.getElementById('voice-btn-michael-ar').classList.remove('active');
+  }
+
+  showScreen('stop');
+  document.getElementById('screen-stop').scrollTop = 0;
+}
+
+// ── Location image ──────────────────────────────────────────────────
+// Skips rendering for stops that have a Street View block instead —
+// while that's being finalised across the trail, only Laurence's Gate
+// currently has streetView data, so only that stop hides its static
+// photo. Every other stop keeps the static image exactly as before.
+function renderLocationImage(stop) {
+  const block = document.getElementById('location-image-block');
+  const frame = document.getElementById('location-image-frame');
+  const caption = document.getElementById('location-image-caption');
+
+  if (stop.streetView) {
+    block.style.display = 'none';
+    return;
+  }
+  block.style.display = 'block';
+
+  if (stop.locationImage) {
+    frame.innerHTML = `<img src="${stop.locationImage}" alt="${stop.name}" loading="lazy">`;
+    caption.textContent = stop.subtitle;
+  } else {
+    frame.innerHTML = `<div class="location-image-placeholder">Photo coming soon</div>`;
+    caption.textContent = stop.subtitle;
+  }
+}
+
+// ── Street View ──────────────────────────────────────────────────────
+// Only renders for stops with a streetView block in their data. Loads
+// the Google Maps JS API + Geometry library on first use and reuses it
+// for subsequent stops, rather than reloading the script every time.
+let googleMapsLoading = false;
+let googleMapsReady = false;
+const streetViewQueue = [];
+
+function loadGoogleMapsForStreetView(callback) {
+  if (googleMapsReady) { callback(); return; }
+  streetViewQueue.push(callback);
+  if (googleMapsLoading) return;
+  googleMapsLoading = true;
+
+  window.__onGoogleMapsReady = () => {
+    googleMapsReady = true;
+    streetViewQueue.forEach(cb => cb());
+    streetViewQueue.length = 0;
+  };
+
+  const script = document.createElement('script');
+  script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyASmpOeRPerSlZ7WcyEo_ecdFEAd4pIP3E&libraries=geometry&loading=async&callback=__onGoogleMapsReady';
+  script.async = true;
+  document.head.appendChild(script);
+}
+
+function renderStreetView(stop) {
+  const block = document.getElementById('street-view-block');
+  const frame = document.getElementById('street-view-frame');
+
+  if (!stop.streetView) {
+    block.style.display = 'none';
+    return;
+  }
+
+  block.style.display = 'block';
+  frame.innerHTML = ''; // clear any previous panorama before rendering a new one
+
+  loadGoogleMapsForStreetView(() => {
+    const sv = stop.streetView;
+    const streetViewService = new google.maps.StreetViewService();
+    const panorama = new google.maps.StreetViewPanorama(frame, {
+      position: { lat: sv.viewpointLat, lng: sv.viewpointLng },
+      pov: { heading: 0, pitch: 0 },
+      zoom: 1,
+      addressControl: false,
+      fullscreenControl: false,
+      motionTrackingControl: false
+    });
+
+    streetViewService.getPanorama(
+      { location: { lat: sv.viewpointLat, lng: sv.viewpointLng }, radius: 30 },
+      (data, status) => {
+        if (status === 'OK') {
+          panorama.setPano(data.location.pano);
+          const panoLocation = data.location.latLng;
+          const targetLocation = new google.maps.LatLng(sv.targetLat, sv.targetLng);
+          const heading = google.maps.geometry.spherical.computeHeading(panoLocation, targetLocation);
+          panorama.setPov({ heading, pitch: 0 });
+        } else {
+          frame.innerHTML = '<div class="location-image-placeholder">Street View unavailable at this location</div>';
+        }
+      }
+    );
+  });
+}
+
+// ── Waveform (decorative — replace with real Web Audio in production) ─
+function buildWaveform() {
+  const wf = document.getElementById('waveform');
+  wf.innerHTML = '';
+  for (let i = 0; i < 36; i++) {
+    const bar = document.createElement('div');
+    const h = 8 + Math.random() * 20;
+    bar.className = 'wave-bar';
+    bar.style.height = h + 'px';
+    wf.appendChild(bar);
+  }
+}
+
+let wwiseInitialized = false;
+let wwiseTickInterval = null;
+function toggleAudio() {
+  // Split architecture (Connolly's Shop): this round button controls
+  // soundscape only, fully independently of the Maura/Michael testimony
+  // buttons — each of the three (soundscape, Maura, Michael) is now
+  // separately startable/stoppable, per user testing feedback.
+  if (currentStop.wwiseSoundscapeEvent) {
+    if (!ensureWwiseReady()) return;
+    audioPlaying = !audioPlaying;
+    document.getElementById('play-icon').style.display = audioPlaying ? 'none' : 'block';
+    document.getElementById('pause-icon').style.display = audioPlaying ? 'block' : 'none';
+    if (audioPlaying) {
+      logEvent('audio', currentStop.id);
+      Module.ccall('StreetSceal_PlaySoundscape', null, [], []);
+      animateWaveform();
+      audioTick = setInterval(() => {
+        audioSeconds++;
+        const m = Math.floor(audioSeconds / 60);
+        const s = String(audioSeconds % 60).padStart(2, '0');
+        document.getElementById('audio-dur').textContent = m + ':' + s;
+      }, 1000);
+    } else {
+      Module.ccall('StreetSceal_StopSoundscape', null, [], []);
+      clearInterval(audioTick);
+      stopWaveformAnimation();
+    }
+    return;
+  }
+
+  audioPlaying = !audioPlaying;
+  document.getElementById('play-icon').style.display = audioPlaying ? 'none' : 'block';
+  document.getElementById('pause-icon').style.display = audioPlaying ? 'block' : 'none';
+
+  if (audioPlaying) {
+    logEvent('audio', currentStop.id);
+    if (currentStop.wwiseEvent) {
+      playWwiseAudio(currentStop.wwiseEvent);
+    } else if (currentStop.audioSrc) {
+        if (!window._audio) window._audio = new Audio();
+        window._audio.src = currentStop.audioSrc;
+        window._audio.play();
+    }
+    animateWaveform();
+    audioTick = setInterval(() => {
+      audioSeconds++;
+      const m = Math.floor(audioSeconds / 60);
+      const s = String(audioSeconds % 60).padStart(2, '0');
+      document.getElementById('audio-dur').textContent = m + ':' + s;
+    }, 1000);
+  } else {
+    if (window._audio) window._audio.pause();
+    if (currentStop && currentStop.wwiseEvent) pauseWwiseTick();
+    clearInterval(audioTick);
+    stopWaveformAnimation();
+  }
+}
+
+// Initializes the Wwise engine on first use (requires the click that
+// triggered this as its user gesture, satisfying browser autoplay
+// policy) and starts the per-frame Tick loop needed to actually
+// render audio. Shared by both the single-event path (St Peter's) and
+// the independent-events path (Connolly's Shop voice mix).
+function ensureWwiseReady() {
+  if (!window._wwiseReady) {
+    console.warn('Wwise engine not ready yet — try again in a moment.');
+    return false;
+  }
+  if (!wwiseInitialized) {
+    const result = Module.ccall('StreetSceal_Init', 'number', [], []);
+    if (result !== 1) {
+      console.error('Wwise failed to initialize.');
+      return false;
+    }
+    wwiseInitialized = true;
+  }
+  if (!wwiseTickInterval) {
+    wwiseTickInterval = setInterval(() => Module.ccall('StreetSceal_Tick', null, [], []), 16);
+  }
+  return true;
+}
+
+let voiceChoice = 0; // 0-100 blend position within the testimony event — 0 = Maura, 100 = Michael
+let voiceSelected = null; // 'maura' | 'michael' | null (testimony not currently playing)
+let voiceAnimFrame = null;
+
+// Sends the current voiceChoice value to the Wwise engine, if it's
+// initialized. Safe to call even before audio starts — Wwise just
+// holds the RTPC value until the event is next posted.
+function applyVoiceChoiceRTPC(value) {
+  if (wwiseInitialized) {
+    Module.ccall('StreetSceal_SetVoiceChoice', null, ['number'], [value]);
+  }
+}
+
+// Smoothly animates voiceChoice from its current value to a target
+// (0 = full Maura, 100 = full Michael) over ~900ms, applying the RTPC
+// every frame — since it's a live Blend Container crossfade, this
+// produces a real fade rather than an abrupt jump. Only meaningful
+// while testimony is already playing (switching between the two
+// voices) — starting fresh sets the RTPC directly instead, see
+// selectVoice.
+function animateVoiceChoice(target, durationMs = 900) {
+  if (voiceAnimFrame) cancelAnimationFrame(voiceAnimFrame);
+  const start = voiceChoice;
+  const startTime = performance.now();
+  function step(now) {
+    const t = Math.min((now - startTime) / durationMs, 1);
+    const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // ease-in-out
+    voiceChoice = start + (target - start) * eased;
+    applyVoiceChoiceRTPC(voiceChoice);
+    if (t < 1) {
+      voiceAnimFrame = requestAnimationFrame(step);
+    } else {
+      voiceChoice = target;
+      applyVoiceChoiceRTPC(voiceChoice);
+      voiceAnimFrame = null;
+    }
+  }
+  voiceAnimFrame = requestAnimationFrame(step);
+}
+
+// Called by the Maura's Story / Michael's Story buttons. Testimony is
+// now a fully independent event from soundscape (per user testing
+// feedback — all three should be startable/stoppable on their own):
+// - Tapping a voice when testimony isn't playing starts it fresh, set
+//   to that voice.
+// - Tapping the OTHER voice while testimony is already playing just
+//   crossfades live via the RTPC — no need to restart the event.
+// - Tapping the SAME, already-active voice again stops testimony
+//   entirely (with a fade, handled in main.cpp), the way back to
+//   silence for testimony without needing to leave the stop.
+function selectVoice(voice) {
+  if (!ensureWwiseReady()) return;
+  if (voice === voiceSelected) {
+    Module.ccall('StreetSceal_StopTestimony', null, [], []);
+    voiceSelected = null;
+  } else if (voiceSelected === null) {
+    // Not currently playing — set the RTPC to the chosen voice BEFORE
+    // posting the event fresh, with a couple of ticks in between so
+    // the value is fully committed before the blend container makes
+    // its initial voice selection (same reasoning/pattern as the
+    // earlier "Maura audible immediately" fix).
+    voiceChoice = voice === 'maura' ? 0 : 100;
+    applyVoiceChoiceRTPC(voiceChoice);
+    Module.ccall('StreetSceal_Tick', null, [], []);
+    Module.ccall('StreetSceal_Tick', null, [], []);
+    Module.ccall('StreetSceal_PlayTestimony', null, [], []);
+    voiceSelected = voice;
+  } else {
+    // Already playing the other voice — live crossfade, no restart.
+    animateVoiceChoice(voice === 'maura' ? 0 : 100);
+    voiceSelected = voice;
+  }
+  document.getElementById('voice-btn-maura').classList.toggle('active', voiceSelected === 'maura');
+  document.getElementById('voice-btn-michael').classList.toggle('active', voiceSelected === 'michael');
+  document.getElementById('voice-btn-maura-ar').classList.toggle('active', voiceSelected === 'maura');
+  document.getElementById('voice-btn-michael-ar').classList.toggle('active', voiceSelected === 'michael');
+}
+
+function playWwiseAudio(eventName) {
+  if (!ensureWwiseReady()) return;
+  // Always stop whatever was previously playing before posting a new
+  // event — covers both switching stops and resuming the same stop
+  // after a pause, so nothing frozen-in-place ever resumes unexpectedly
+  // alongside a different stop's audio. (Used by St Peter's single-
+  // event path only — Connolly's Shop's split soundscape/testimony
+  // controls call their own dedicated functions instead, see toggleAudio
+  // and selectVoice, since a blunt StopAll here would wrongly kill
+  // whichever of the two isn't the one currently being toggled.)
+  Module.ccall('StreetSceal_StopAll', null, [], []);
+  Module.ccall(eventName, null, [], []);
+}
+
+// Stops the per-frame Tick loop AND actually stops any playing audio
+// (via StreetSceal_StopAll), so pausing is true silence rather than a
+// freeze-in-place that could resume alongside a different stop later.
+function pauseWwiseTick() {
+  if (wwiseInitialized) {
+    Module.ccall('StreetSceal_StopAll', null, [], []);
+  }
+  if (wwiseTickInterval) {
+    clearInterval(wwiseTickInterval);
+    wwiseTickInterval = null;
+  }
+}
+
+function resetAudio() {
+  audioPlaying = false;
+  clearInterval(audioTick);
+  pauseWwiseTick();
+  audioSeconds = 0;
+  document.getElementById('play-icon').style.display = 'block';
+  document.getElementById('pause-icon').style.display = 'none';
+  if (currentStop) document.getElementById('audio-dur').textContent = currentStop.audioDuration;
+}
+
+function animateWaveform() {
+  const bars = document.querySelectorAll('.wave-bar');
+  bars.forEach(b => {
+    const animate = () => {
+      if (!audioPlaying) return;
+      b.style.background = `rgba(139, 58, 42, ${0.3 + Math.random() * 0.7})`;
+      b.style.height = (4 + Math.random() * 24) + 'px';
+      setTimeout(animate, 80 + Math.random() * 120);
+    };
+    animate();
+  });
+}
+
+function stopWaveformAnimation() {
+  document.querySelectorAll('.wave-bar').forEach(b => {
+    b.style.background = 'rgba(243,236,217,0.2)';
+  });
+}
+
+// ── AR ───────────────────────────────────────────────────────────────
+function launchAR() {
+  if (!currentStop) return;
+  logEvent('ar', currentStop.id);
+
+  // Show the voice buttons in the AR overlay too, since that's where
+  // Wwise stops actually auto-start audio (see below).
+  document.getElementById('voice-toggle-block-ar').style.display = currentStop.voiceToggle ? 'block' : 'none';
+  if (currentStop.voiceToggle) {
+    document.getElementById('voice-btn-maura-ar').classList.toggle('active', voiceSelected === 'maura');
+    document.getElementById('voice-btn-michael-ar').classList.toggle('active', voiceSelected === 'michael');
+  }
+
+  // For Wwise stops, auto-start audio on AR launch — the button tap
+  // counts as a user gesture, satisfying browser autoplay policy.
+  // Image-tracking stops handle audio via their own target-detection trigger.
+  // Split-architecture stops (Connolly's Shop) only auto-start soundscape —
+  // Maura/Michael stay fully opt-in via their own buttons.
+  if (currentStop.wwiseSoundscapeEvent && !audioPlaying) {
+    if (ensureWwiseReady()) {
+      audioPlaying = true;
+      document.getElementById('play-icon').style.display = 'none';
+      document.getElementById('pause-icon').style.display = 'block';
+      Module.ccall('StreetSceal_PlaySoundscape', null, [], []);
+      animateWaveform();
+    }
+  } else if (currentStop.wwiseEvent && !audioPlaying) {
+    audioPlaying = true;
+    document.getElementById('play-icon').style.display = 'none';
+    document.getElementById('pause-icon').style.display = 'block';
+    playWwiseAudio(currentStop.wwiseEvent);
+    animateWaveform();
+  }
+
+  // St Peter's uses the dedicated lip-sync AR experience instead of
+  // the standard image-tracking overlay used by other stops
+  if (currentStop.id === 'st-peters') {
+    if (window._audio) window._audio.pause();
+    window.location.href = './plunkett-ar.html';
+    return;
+  }
+
+  document.getElementById('ar-stop-name').textContent = currentStop.name;
+
+  const container = document.getElementById('ar-scene-container');
+  container.innerHTML = '';
+
+  const hasMindFile = !!currentStop.imageSrc;
+
+  // Determine number of targets — audioTargets array or fall back to single audioSrc
+  const audioTargets = currentStop.audioTargets || (currentStop.audioSrc ? [currentStop.audioSrc] : []);
+  const numTargets = audioTargets.length || 1;
+
+  // Build one a-entity per target index
+  function buildTargetEntities() {
+    let entities = '';
+    for (let i = 0; i < numTargets; i++) {
+      entities += `
+        <a-entity mindar-image-target="targetIndex: ${i}" id="ar-target-${i}">
+          <a-text
+            value="${currentStop.name}"
+            font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"
+            color="#163936"
+            align="center"
+            width="1.2"
+            position="0 0.35 0"
+            animation="property: opacity; from: 0; to: 1; dur: 1200; easing: easeInQuad">
+          </a-text>
+          <a-plane
+            color="#f3ecd9"
+            opacity="0.85"
+            width="1" height="0.6"
+            position="0 0 -0.001"
+            animation="property: opacity; from: 0; to: 0.85; dur: 800">
+          </a-plane>
+          <a-text
+            value="${currentStop.era}"
+            font="https://cdn.aframe.io/fonts/mozillavr.fnt"
+            color="#b5583a"
+            align="center"
+            width="0.5"
+            position="0 -0.35 0"
+            animation="property: opacity; from: 0; to: 1; dur: 1500; easing: easeInQuad">
+          </a-text>
+        </a-entity>`;
+    }
+    return entities;
+  }
+
+  if (hasMindFile) {
+    container.innerHTML = `
+      <a-scene
+        mindar-image="imageTargetSrc: ${currentStop.imageSrc}; autoStart: true; uiLoading: no; uiScanning: no; uiError: no;"
+        color-space="sRGB"
+        renderer="colorManagement: true"
+        vr-mode-ui="enabled: false"
+        device-orientation-permission-ui="enabled: false">
+        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+        ${buildTargetEntities()}
+      </a-scene>`;
+
+    // Wire up per-target audio once scene is in the DOM
+    setTimeout(() => {
+      for (let i = 0; i < numTargets; i++) {
+        const entity = document.querySelector(`#ar-target-${i}`);
+        if (!entity) continue;
+        const src = audioTargets[i];
+        if (src) {
+          entity.addEventListener('targetFound', () => {
+            window._audio.src = src;
+            window._audio.play().catch(e => console.warn('Audio play failed:', e));
+            document.getElementById('ar-audio-btn').textContent = '⏸ Audio';
+          });
+          entity.addEventListener('targetLost', () => {
+            window._audio.pause();
+            document.getElementById('ar-audio-btn').textContent = '▶ Audio';
+          });
+        }
+      }
+    }, 500);
+
+  } else {
+    // Demo: camera feed with overlay
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      .then(stream => {
+        const video = document.createElement('video');
+        video.srcObject = stream;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
+        container.appendChild(video);
+        addARDemoOverlay(container);
+        // In demo mode play first audio if available
+        if (audioTargets[0]) {
+          window._audio.src = audioTargets[0];
+          window._audio.play().catch(e => console.warn('Audio play failed:', e));
+        }
+      })
+      .catch(() => {
+        container.style.background = 'linear-gradient(135deg, #163936 0%, #0d2422 100%)';
+        addARDemoOverlay(container);
+        if (audioTargets[0]) {
+          window._audio.src = audioTargets[0];
+          window._audio.play().catch(e => console.warn('Audio play failed:', e));
+        }
+      });
+  }
+
+  showScreen('ar');
+}
+
+function addARDemoOverlay(container) {
+  // Animated overlay that shows what AR content would look like
+  const overlay = document.createElement('div');
+  overlay.style.cssText = `
+    position: absolute; inset: 0; display: flex;
+    flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none;`;
+  overlay.innerHTML = `
+    <div style="
+      border: 1px solid rgba(181,88,58,0.6);
+      padding: 2rem 2.5rem;
+      text-align: center;
+      background: rgba(22,57,54,0.55);
+      backdrop-filter: blur(4px);
+      animation: fadeIn 1.2s ease forwards;
+      opacity: 0;">
+      <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:0.8rem;letter-spacing:0.2em;text-transform:uppercase;color:#b5583a;margin-bottom:0.8rem;">${currentStop ? currentStop.era : ''}</p>
+      <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:1.5rem;font-style:normal;color:#f3ecd9;margin-bottom:0.5rem;">${currentStop ? currentStop.name : ''}</p>
+      <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:1rem;color:rgba(243,236,217,0.6);font-style:normal;">${currentStop ? currentStop.description : ''}</p>
+    </div>
+    <style>@keyframes fadeIn{to{opacity:1}}</style>`;
+  container.appendChild(overlay);
+  showToast('In live build: point at the target image');
+}
+
+function closeAR() {
+  // Stop any camera streams
+  const videos = document.querySelectorAll('#ar-scene-container video');
+  videos.forEach(v => {
+    if (v.srcObject) v.srcObject.getTracks().forEach(t => t.stop());
+  });
+  document.getElementById('ar-scene-container').innerHTML = '';
+  showScreen('stop');
+}
+
+function stopARAudio() {
+  if (currentStop && currentStop.wwiseSoundscapeEvent) {
+    // Split architecture (Connolly's Shop) — this button controls
+    // soundscape only, independently of Maura/Michael's testimony,
+    // same as the round button on the stop-detail screen.
+    if (!ensureWwiseReady()) return;
+    audioPlaying = !audioPlaying;
+    document.getElementById('ar-audio-btn').textContent = audioPlaying ? '⏸ Audio' : '▶ Audio';
+    document.getElementById('play-icon').style.display = audioPlaying ? 'none' : 'block';
+    document.getElementById('pause-icon').style.display = audioPlaying ? 'block' : 'none';
+    if (audioPlaying) {
+      Module.ccall('StreetSceal_PlaySoundscape', null, [], []);
+      animateWaveform();
+    } else {
+      Module.ccall('StreetSceal_StopSoundscape', null, [], []);
+      stopWaveformAnimation();
+    }
+  } else if (currentStop && currentStop.wwiseEvent) {
+    // Wwise-driven stop (St Peter's) — toggle via the same audioPlaying
+    // state and play/pause functions the main screen's button uses, so
+    // AR and the stop-detail screen never fall out of sync.
+    audioPlaying = !audioPlaying;
+    document.getElementById('ar-audio-btn').textContent = audioPlaying ? '⏸ Audio' : '▶ Audio';
+    document.getElementById('play-icon').style.display = audioPlaying ? 'none' : 'block';
+    document.getElementById('pause-icon').style.display = audioPlaying ? 'block' : 'none';
+    if (audioPlaying) {
+      playWwiseAudio(currentStop.wwiseEvent);
+      animateWaveform();
+    } else {
+      pauseWwiseTick();
+      stopWaveformAnimation();
+    }
+  } else if (window._audio) {
+    if (window._audio.paused) {
+      window._audio.play().catch(e => console.warn(e));
+      document.getElementById('ar-audio-btn').textContent = '⏸ Audio';
+    } else {
+      window._audio.pause();
+      document.getElementById('ar-audio-btn').textContent = '▶ Audio';
+    }
+  }
+}
+
+// ── Analytics ────────────────────────────────────────────────────────
+// Silent event logging — never throws, never affects the trail experience.
+const ANALYTICS_ENDPOINT = 'https://streetsceal.ie/analytics/event';
+const TRAIL_ID = 'town-trail';
+
+function logEvent(type, stop) {
+  const body = { type, trail: TRAIL_ID };
+  if (stop) body.stop = stop;
+  fetch(ANALYTICS_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    keepalive: true
+  }).catch(() => {});
+}
+
+// Log page load immediately
+logEvent('page');
+</script>
+
+</body>
+</html>

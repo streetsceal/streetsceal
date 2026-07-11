@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StreetScéal — The Diaspora Trail</title>
+
+  <!-- MindAR + A-Frame for image tracking -->
+  <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 1 — ENTRY
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-entry">
+  <div class="entry-rule"></div>
+  <p class="entry-eyebrow">The Diaspora Trail</p>
+  <h1 class="entry-title">Street<br><em>Scéal</em></h1>
+  <p class="entry-subtitle">Drogheda to Liverpool, Bordeaux and beyond — following the routes of those who left.</p>
+  <p class="entry-location">53°43′N · 6°21′W · to 44°50′N · 0°34′W</p>
+  <button class="btn-primary" id="btn-enter" onclick="enterTrail()">Begin the trail</button>
+  <p class="entry-copyright">© 2026 StreetScéal. All rights reserved.</p>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 2 — TRAIL MAP / STOP LIST
+══════════════════════════════════════════════ -->
+<div class="screen hidden" id="screen-trail" style="justify-content:flex-start; overflow-y:auto;">
+  <div class="trail-header">
+    <a class="all-trails-link" href="./map.html">&larr; All trails</a>
+    <div class="trail-header-row">
+      <span class="trail-header-title">Diaspora <em>Trail</em></span>
+      <span class="trail-header-count" id="trail-count"></span>
+    </div>
+  </div>
+
+  <div class="trail-list" id="trail-list"></div>
+
+  <div class="gps-bar">
+    <div class="gps-icon" id="gps-icon"></div>
+    <span class="gps-text" id="gps-text">Requesting location…</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 3 — STOP DETAIL
+══════════════════════════════════════════════ -->
+<div class="screen hidden" id="screen-stop" style="justify-content:flex-start; overflow-y:auto;">
+  <div class="stop-header">
+    <button class="back-btn" onclick="showScreen('trail')">&larr; Trail</button>
+    <p class="stop-detail-eyebrow" id="detail-eyebrow"></p>
+    <h2 class="stop-detail-title" id="detail-title"></h2>
+    <p class="stop-detail-subtitle" id="detail-subtitle"></p>
+  </div>
+  <div class="stop-body">
+    <p class="stop-lore" id="detail-lore"></p>
+    <p class="stop-text" id="detail-text"></p>
+
+    <div class="location-image-block" id="location-image-block">
+      <div class="location-image-frame" id="location-image-frame">
+        <!-- JS fills this with either an <img> or a placeholder -->
+      </div>
+      <p class="location-image-caption" id="location-image-caption"></p>
+    </div>
+
+    <div class="audio-block">
+      <p class="audio-label">Archive audio</p>
+      <div class="audio-player">
+        <button class="audio-play-btn" onclick="toggleAudio()" id="audio-btn" aria-label="Play">
+          <svg id="play-icon" width="14" height="16" viewBox="0 0 14 16" fill="none">
+            <path d="M2 1l11 7-11 7V1z" fill="#f3ecd9"/>
+          </svg>
+          <svg id="pause-icon" width="14" height="16" viewBox="0 0 14 16" fill="none" style="display:none">
+            <rect x="1" y="1" width="4" height="14" fill="#f3ecd9"/>
+            <rect x="9" y="1" width="4" height="14" fill="#f3ecd9"/>
+          </svg>
+        </button>
+        <div class="audio-waveform" id="waveform"></div>
+        <span class="audio-duration" id="audio-dur">0:00</span>
+      </div>
+    </div>
+
+    <button class="ar-launch-btn" onclick="launchAR()">
+      <svg class="ar-icon" viewBox="0 0 24 24" fill="none" stroke="#f3ecd9" stroke-width="1.5">
+        <path d="M2 8V4h4M18 4h4v4M2 16v4h4M18 20h4v-4"/>
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M12 5v2M12 17v2M5 12H3M21 12h-2"/>
+      </svg>
+      Open in AR
+    </button>
+    <p class="ar-note">Point your camera at the image at this location.<br>Audio plays automatically.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 4 — AR VIEW
+══════════════════════════════════════════════ -->
+<div class="screen hidden" id="screen-ar">
+  <div id="ar-scene-container">
+    <!-- A-Frame scene injected here by JS -->
+  </div>
+  <div class="ar-ui-overlay">
+   <div class="ar-top-bar">
+  <span class="ar-stop-name" id="ar-stop-name"></span>
+  <button class="ar-close-btn" onclick="stopARAudio()" id="ar-audio-btn">⏸ Audio</button>
+  <button class="ar-close-btn" onclick="closeAR()">Close</button>
+</div>
+    <div class="ar-frame-corner tl"></div>
+    <div class="ar-frame-corner tr"></div>
+    <div class="ar-frame-corner bl"></div>
+    <div class="ar-frame-corner br"></div>
+    <p class="ar-hint">Aim camera at the image</p>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+// ── Trail data ──────────────────────────────────────────────────────
+// Replace lat/lng with real coordinates; audioSrc/imageSrc with real files
+const STOPS = [
+  {
+    id: 'quayside',
+    number: '01',
+    name: 'The Quayside',
+    subtitle: 'West Gate, River Boyne, Drogheda',
+    era: '1826–1902',
+    description: `The Steampacket era — a link to the Town Trail`,
+    lore: `The Town of Drogheda made her maiden voyage to Liverpool on 26 November 1826, the crossing taking fourteen hours. Within a generation it was a daily service.`,
+    text: `In July 1825 the Drogheda Steam Packet Company was formed, and within a year the paddle steamer Town of Drogheda was making the crossing to Liverpool — fourteen hours that changed how the town connected to the world. By 1849 the route ran daily, and continued for the better part of eighty years, carrying cattle, linen yarn, and passengers leaving for work or necessity. Not every crossing ended safely: in April 1847, a ship carrying grain for a starving country caught fire on the approach, and lives were lost in the rescue. This is the departure point. This stop connects the Diaspora Trail to the Town Trail — the same quay, the same fourteen hours to Liverpool.`,
+    audioLabel: 'Quayside — the Steampacket years',
+    audioDuration: '0:00',
+    lat: 53.713810,
+    lng: -6.348835,
+    tags: ['town trail', 'linking stop', 'steampacket'],
+    audioSrc: null,
+    imageSrc: null
+  },
+  {
+    id: 'st-peters-diaspora',
+    number: '02',
+    name: `St Peter's Church`,
+    subtitle: 'West Street, Drogheda',
+    era: '1921–present',
+    description: `The European connection`,
+    lore: `A relic of the True Cross, gifted by St Bavo's Cathedral in Ghent in 2009, is a quiet reminder that Drogheda's connections to Europe run deeper and older than any one migration.`,
+    text: `St Peter's Church holds the shrine of Oliver Plunkett, whose own life traced a path across Europe and back centuries before economic emigration sent so many more from this town in the same directions.`,
+    audioLabel: `St Peter's Church — Drogheda and Europe`,
+    audioDuration: '0:00',
+    lat: 53.715034,
+    lng: -6.352422,
+    tags: ['europe'],
+    audioSrc: './audio/GoodLuckYoungSage.wav',
+    imageSrc: './targets/st-peters.mind',
+    locationImage: './assets/images/st-peters.jpg'
+  },
+  {
+    id: 'scotland-road',
+    number: '03',
+    name: 'Scotland Road',
+    subtitle: 'Vauxhall, Liverpool, England',
+    era: '1840s–1960s',
+    description: `'Scottie Road' — the most Irish street in England`,
+    lore: `By 1851, over a fifth of Liverpool's population was Irish-born. On Scotland Road itself, entire streets — Harrison Street, Addison Street, Fontenoy Street — were more than seventy per cent Irish.`,
+    text: `Scotland Road, known to everyone simply as Scottie, became the heart of Irish Liverpool from the Famine years onward. Tens of thousands arrived through the nearby docks and stayed, filling narrow terraced streets, filling St Anthony's Church to overflowing, building a community so dense with Irish life that the road itself became shorthand for it. Many who left Drogheda's quayside arrived somewhere very like this.`,
+    audioLabel: 'Scotland Road — Famine-era Irish Liverpool',
+    audioDuration: '0:00',
+    lat: 53.4223,
+    lng: -2.9811,
+    tags: ['liverpool', 'famine', 'irish quarter'],
+    audioSrc: null,
+    imageSrc: null,
+    locationImage: './assets/images/scotland-road.jpg'
+  },
+  {
+    id: 'irish-college-bordeaux',
+    number: '04',
+    name: 'The Irish College, Bordeaux',
+    subtitle: 'Rue du Hâ, Bordeaux, France',
+    era: '1603–18th century',
+    description: 'Exile, education, and the Wild Geese',
+    lore: `Founded in 1603, the Irish College trained generations of priests and scholars who could not study openly at home — a different kind of leaving, driven by faith rather than famine.`,
+    text: `The Irish College on Rue du Hâ, a short walk from Bordeaux Cathedral, was part of the same network that included Rome and Louvain — the infrastructure of Irish Catholic exile. After the Battle of the Boyne in 1690 and the Treaty of Limerick in 1691, a new wave of Irish exiles, the Wild Geese, followed the same routes into France, many settling in Bordeaux itself and changing the city forever.`,
+    audioLabel: 'Bordeaux — the Irish College and the Wild Geese',
+    audioDuration: '0:00',
+    lat: 44.8359,
+    lng: -0.5764,
+    tags: ['bordeaux', 'wild geese', 'exile'],
+    audioSrc: null,
+    imageSrc: null,
+    locationImage: './assets/images/irish-college-bordeaux.jpg'
+  },
+  {
+    id: 'quai-des-chartrons',
+    number: '05',
+    name: 'Quai des Chartrons',
+    subtitle: 'Bordeaux, France',
+    era: '18th century–present',
+    description: 'Where Irish names built the wine trade',
+    lore: `When Thomas Jefferson visited Bordeaux in 1787, he noted that the leading wine merchants of the Chartrons were Irish — Barton, Johnston, MacCarthy, Lynch, Kirwan. Several of those names are still on the labels today.`,
+    text: `The Quai des Chartrons was the address of Bordeaux's wine trade, and for two centuries that trade was dominated by Irish merchant families — the Wine Geese — who had fled religious persecution at home and found prosperity here instead. Thomas Lynch of Galway bought Château Lynch-Bages in 1749. Thomas Barton's family still owns Château Langoa Barton today, three hundred years on. Unlike Liverpool's Famine emigrants, these were exiles who became aristocracy.`,
+    audioLabel: 'Quai des Chartrons — the Wine Geese',
+    audioDuration: '0:00',
+    lat: 44.8531,
+    lng: -0.5639,
+    tags: ['bordeaux', 'wine geese', 'merchants'],
+    audioSrc: null,
+    imageSrc: null,
+    locationImage: './assets/images/quai-des-chartrons.jpg'
+  },
+  {
+    id: 'rome-diaspora',
+    number: '06',
+    name: 'The Irish College, Rome',
+    subtitle: 'Via dei Santi Quattro, Rome, Italy',
+    era: '1628–present',
+    description: 'The oldest exile of all',
+    lore: `Oliver Plunkett himself trained here from 1647, one of thousands of Irish priests educated in exile because their own country would not let them study at home. Bordeaux, Louvain, and Rome were three points of the same network.`,
+    text: `Long before Liverpool or Bordeaux, before the Famine or the Wine Geese, there was Rome. The Irish College was founded in 1628 to train priests who could not be trained in Ireland under the Penal Laws — the first organised Irish exile network in Europe, built not around trade or farmland but around faith and education. Oliver Plunkett arrived here in 1647 at the age of twenty-two and remained for most of two decades, eventually returning to Ireland as Archbishop of Armagh and, in time, a martyr.`,
+    audioLabel: 'Rome — the oldest Irish exile network',
+    audioDuration: '0:00',
+    lat: 41.8896,
+    lng: 12.4922,
+    tags: ['irish colleges'],
+    audioSrc: null,
+    imageSrc: null,
+    locationImage: './assets/images/rome.jpg'
+  },
+  {
+    id: 'louvain-diaspora',
+    number: '07',
+    name: 'The Irish College, Louvain',
+    subtitle: 'Leuven, Belgium',
+    era: '1607–present',
+    description: 'Franciscan exile and the printed word',
+    lore: `Founded by Franciscans in 1607, the Irish College at Louvain produced the first printed books in the Irish language anywhere in the world — exile turned, deliberately, into the preservation of a culture that was being erased at home.`,
+    text: `Louvain's Irish College predates Rome's by two decades and served a different purpose: not just training priests, but actively preserving Irish language and learning that was under direct threat at home. The Annals of the Four Masters, one of the most important surviving texts of Irish history, was compiled by Franciscan scholars with close ties to this college. Oliver Plunkett passed through this same Franciscan network on his journey between Rome and his eventual martyrdom at Tyburn.`,
+    audioLabel: 'Louvain — exile as cultural survival',
+    audioDuration: '0:00',
+    lat: 50.8798,
+    lng: 4.7005,
+    tags: ['irish colleges'],
+    audioSrc: null,
+    imageSrc: null,
+    locationImage: './assets/images/louvain.jpg'
+  }
+];
+
+// ── State ────────────────────────────────────────────────────────────
+let currentScreen = 'entry';
+let currentStop = null;
+let userLat = null;
+let userLng = null;
+let gpsWatchId = null;
+let visitedStops = new Set();
+let audioPlaying = false;
+let audioTick = null;
+let audioSeconds = 0;
+
+// ── Audio unlock for mobile ──────────────────────────────────────────
+function unlockAudio() {
+  if (!window._audio) window._audio = new Audio();
+  window._audio.play().catch(() => {});
+  window._audio.pause();
+  window._audio.currentTime = 0;
+  document.removeEventListener('touchstart', unlockAudio);
+}
+document.addEventListener('touchstart', unlockAudio);
+
+// ── Screen management ────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  const el = document.getElementById('screen-' + name);
+  if (el) el.classList.remove('hidden');
+  currentScreen = name;
+}
+
+let _toastStopId = null;
+
+function showToast(msg, stopId, duration = 4000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  _toastStopId = stopId || null;
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+document.getElementById('toast').addEventListener('click', () => {
+  if (_toastStopId) openStop(_toastStopId);
+});
+
+// ── Entry ────────────────────────────────────────────────────────────
+function enterTrail() {
+  window._audio = new Audio();
+  buildTrailList();
+  showScreen('trail');
+  startGPS();
+}
+
+// ── Trail list ───────────────────────────────────────────────────────
+function buildTrailList() {
+  const list = document.getElementById('trail-list');
+  list.innerHTML = '';
+  STOPS.forEach(stop => {
+    const card = document.createElement('div');
+    card.className = 'stop-card';
+    card.id = 'card-' + stop.id;
+    card.innerHTML = `
+      <span class="stop-number">${stop.number}</span>
+      <div class="stop-info">
+        <p class="stop-name">${stop.name}</p>
+        <p class="stop-description">${stop.description}</p>
+        <p class="stop-meta">${stop.tags.join(' · ')}</p>
+      </div>
+      <div class="stop-proximity" id="prox-${stop.id}">
+        <span class="proximity-dot"></span>—
+      </div>`;
+    card.onclick = () => openStop(stop.id);
+    list.appendChild(card);
+  });
+  updateTrailCount();
+}
+
+function updateTrailCount() {
+  document.getElementById('trail-count').textContent =
+    `${visitedStops.size} of ${STOPS.length} visited`;
+}
+
+// ── GPS ──────────────────────────────────────────────────────────────
+function startGPS() {
+  if (!navigator.geolocation) {
+    setGPSStatus(false, 'Geolocation not available on this device');
+    return;
+  }
+  setGPSStatus(false, 'Finding your location…');
+  gpsWatchId = navigator.geolocation.watchPosition(
+    pos => {
+      userLat = pos.coords.latitude;
+      userLng = pos.coords.longitude;
+      setGPSStatus(true, 'Location active');
+      updateProximity();
+    },
+    err => {
+      setGPSStatus(false, 'Location unavailable — enable GPS to unlock stops');
+    },
+    { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+  );
+}
+
+function setGPSStatus(active, msg) {
+  document.getElementById('gps-icon').className = 'gps-icon' + (active ? ' active' : '');
+  document.getElementById('gps-text').textContent = msg;
+}
+
+function distance(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 +
+            Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) *
+            Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function updateProximity() {
+  if (userLat === null) return;
+  STOPS.forEach(stop => {
+    const d = distance(userLat, userLng, stop.lat, stop.lng);
+    const card = document.getElementById('card-' + stop.id);
+    const prox = document.getElementById('prox-' + stop.id);
+    const near = d < 80; // within 80m
+    const dot = near ? '<span class="proximity-dot near"></span>' : '<span class="proximity-dot"></span>';
+    if (near) {
+      card.classList.add('active');
+      prox.innerHTML = dot + 'You are here';
+      if (!visitedStops.has(stop.id)) showToast(`${stop.name} — tap to explore`, stop.id);
+    } else {
+      const label = d < 1000 ? Math.round(d) + 'm' : (d/1000).toFixed(1) + 'km';
+      prox.innerHTML = dot + label;
+      if (d > 200) card.classList.add('locked');
+    }
+  });
+}
+
+// ── Stop detail ──────────────────────────────────────────────────────
+function openStop(id) {
+  const stop = STOPS.find(s => s.id === id);
+  if (!stop) return;
+  currentStop = stop;
+  visitedStops.add(id);
+  logEvent('stop', id);
+  updateTrailCount();
+
+  document.getElementById('detail-eyebrow').textContent = stop.era + ' · ' + stop.subtitle;
+  document.getElementById('detail-title').textContent = stop.name;
+  document.getElementById('detail-subtitle').textContent = stop.description;
+  document.getElementById('detail-lore').textContent = stop.lore;
+  document.getElementById('detail-text').textContent = stop.text;
+  document.getElementById('audio-dur').textContent = stop.audioDuration;
+  buildWaveform();
+  resetAudio();
+  renderLocationImage(stop);
+
+  showScreen('stop');
+  document.getElementById('screen-stop').scrollTop = 0;
+}
+
+// ── Location image ──────────────────────────────────────────────────
+function renderLocationImage(stop) {
+  const frame = document.getElementById('location-image-frame');
+  const caption = document.getElementById('location-image-caption');
+
+  if (stop.locationImage) {
+    frame.innerHTML = `<img src="${stop.locationImage}" alt="${stop.name}" loading="lazy">`;
+    caption.textContent = stop.subtitle;
+  } else {
+    frame.innerHTML = `<div class="location-image-placeholder">Photo coming soon</div>`;
+    caption.textContent = stop.subtitle;
+  }
+}
+
+// ── Waveform (decorative — replace with real Web Audio in production) ─
+function buildWaveform() {
+  const wf = document.getElementById('waveform');
+  wf.innerHTML = '';
+  for (let i = 0; i < 36; i++) {
+    const bar = document.createElement('div');
+    const h = 8 + Math.random() * 20;
+    bar.className = 'wave-bar';
+    bar.style.height = h + 'px';
+    wf.appendChild(bar);
+  }
+}
+
+function toggleAudio() {
+  audioPlaying = !audioPlaying;
+  document.getElementById('play-icon').style.display = audioPlaying ? 'none' : 'block';
+  document.getElementById('pause-icon').style.display = audioPlaying ? 'block' : 'none';
+
+  if (audioPlaying) {
+    logEvent('audio', currentStop.id);
+    if (currentStop.audioSrc) {
+        if (!window._audio) window._audio = new Audio();
+        window._audio.src = currentStop.audioSrc;
+        window._audio.play();
+    }
+    animateWaveform();
+    audioTick = setInterval(() => {
+      audioSeconds++;
+      const m = Math.floor(audioSeconds / 60);
+      const s = String(audioSeconds % 60).padStart(2, '0');
+      document.getElementById('audio-dur').textContent = m + ':' + s;
+    }, 1000);
+  } else {
+    if (window._audio) window._audio.pause();
+    clearInterval(audioTick);
+    stopWaveformAnimation();
+  }
+}
+
+function resetAudio() {
+  audioPlaying = false;
+  clearInterval(audioTick);
+  audioSeconds = 0;
+  document.getElementById('play-icon').style.display = 'block';
+  document.getElementById('pause-icon').style.display = 'none';
+  if (currentStop) document.getElementById('audio-dur').textContent = currentStop.audioDuration;
+}
+
+function animateWaveform() {
+  const bars = document.querySelectorAll('.wave-bar');
+  bars.forEach(b => {
+    const animate = () => {
+      if (!audioPlaying) return;
+      b.style.background = `rgba(139, 58, 42, ${0.3 + Math.random() * 0.7})`;
+      b.style.height = (4 + Math.random() * 24) + 'px';
+      setTimeout(animate, 80 + Math.random() * 120);
+    };
+    animate();
+  });
+}
+
+function stopWaveformAnimation() {
+  document.querySelectorAll('.wave-bar').forEach(b => {
+    b.style.background = 'rgba(243,236,217,0.2)';
+  });
+}
+
+// ── AR ───────────────────────────────────────────────────────────────
+function launchAR() {
+  if (!currentStop) return;
+  logEvent('ar', currentStop.id);
+
+  document.getElementById('ar-stop-name').textContent = currentStop.name;
+
+  const container = document.getElementById('ar-scene-container');
+  container.innerHTML = '';
+
+  const hasMindFile = !!currentStop.imageSrc;
+
+  // Determine number of targets — audioTargets array or fall back to single audioSrc
+  const audioTargets = currentStop.audioTargets || (currentStop.audioSrc ? [currentStop.audioSrc] : []);
+  const numTargets = audioTargets.length || 1;
+
+  // Build one a-entity per target index
+  function buildTargetEntities() {
+    let entities = '';
+    for (let i = 0; i < numTargets; i++) {
+      entities += `
+        <a-entity mindar-image-target="targetIndex: ${i}" id="ar-target-${i}">
+          <a-text
+            value="${currentStop.name}"
+            font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"
+            color="#163936"
+            align="center"
+            width="1.2"
+            position="0 0.35 0"
+            animation="property: opacity; from: 0; to: 1; dur: 1200; easing: easeInQuad">
+          </a-text>
+          <a-plane
+            color="#f3ecd9"
+            opacity="0.85"
+            width="1" height="0.6"
+            position="0 0 -0.001"
+            animation="property: opacity; from: 0; to: 0.85; dur: 800">
+          </a-plane>
+          <a-text
+            value="${currentStop.era}"
+            font="https://cdn.aframe.io/fonts/mozillavr.fnt"
+            color="#b5583a"
+            align="center"
+            width="0.5"
+            position="0 -0.35 0"
+            animation="property: opacity; from: 0; to: 1; dur: 1500; easing: easeInQuad">
+          </a-text>
+        </a-entity>`;
+    }
+    return entities;
+  }
+
+  if (hasMindFile) {
+    container.innerHTML = `
+      <a-scene
+        mindar-image="imageTargetSrc: ${currentStop.imageSrc}; autoStart: true; uiLoading: no; uiScanning: no; uiError: no;"
+        color-space="sRGB"
+        renderer="colorManagement: true"
+        vr-mode-ui="enabled: false"
+        device-orientation-permission-ui="enabled: false">
+        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+        ${buildTargetEntities()}
+      </a-scene>`;
+
+    // Wire up per-target audio once scene is in the DOM
+    setTimeout(() => {
+      for (let i = 0; i < numTargets; i++) {
+        const entity = document.querySelector(`#ar-target-${i}`);
+        if (!entity) continue;
+        const src = audioTargets[i];
+        if (src) {
+          entity.addEventListener('targetFound', () => {
+            window._audio.src = src;
+            window._audio.play().catch(e => console.warn('Audio play failed:', e));
+            document.getElementById('ar-audio-btn').textContent = '⏸ Audio';
+          });
+          entity.addEventListener('targetLost', () => {
+            window._audio.pause();
+            document.getElementById('ar-audio-btn').textContent = '▶ Audio';
+          });
+        }
+      }
+    }, 500);
+
+  } else {
+    // Demo: camera feed with overlay
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      .then(stream => {
+        const video = document.createElement('video');
+        video.srcObject = stream;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
+        container.appendChild(video);
+        addARDemoOverlay(container);
+        // In demo mode play first audio if available
+        if (audioTargets[0]) {
+          window._audio.src = audioTargets[0];
+          window._audio.play().catch(e => console.warn('Audio play failed:', e));
+        }
+      })
+      .catch(() => {
+        container.style.background = 'linear-gradient(135deg, #163936 0%, #0d2422 100%)';
+        addARDemoOverlay(container);
+        if (audioTargets[0]) {
+          window._audio.src = audioTargets[0];
+          window._audio.play().catch(e => console.warn('Audio play failed:', e));
+        }
+      });
+  }
+
+  showScreen('ar');
+}
+
+function addARDemoOverlay(container) {
+  // Animated overlay that shows what AR content would look like
+  const overlay = document.createElement('div');
+  overlay.style.cssText = `
+    position: absolute; inset: 0; display: flex;
+    flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none;`;
+  overlay.innerHTML = `
+    <div style="
+      border: 1px solid rgba(181,88,58,0.6);
+      padding: 2rem 2.5rem;
+      text-align: center;
+      background: rgba(22,57,54,0.55);
+      backdrop-filter: blur(4px);
+      animation: fadeIn 1.2s ease forwards;
+      opacity: 0;">
+      <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:0.8rem;letter-spacing:0.2em;text-transform:uppercase;color:#b5583a;margin-bottom:0.8rem;">${currentStop ? currentStop.era : ''}</p>
+      <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:1.5rem;font-style:normal;color:#f3ecd9;margin-bottom:0.5rem;">${currentStop ? currentStop.name : ''}</p>
+      <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:1rem;color:rgba(243,236,217,0.6);font-style:normal;">${currentStop ? currentStop.description : ''}</p>
+    </div>
+    <style>@keyframes fadeIn{to{opacity:1}}</style>`;
+  container.appendChild(overlay);
+  showToast('In live build: point at the target image');
+}
+
+function closeAR() {
+  // Stop any camera streams
+  const videos = document.querySelectorAll('#ar-scene-container video');
+  videos.forEach(v => {
+    if (v.srcObject) v.srcObject.getTracks().forEach(t => t.stop());
+  });
+  document.getElementById('ar-scene-container').innerHTML = '';
+  showScreen('stop');
+}
+
+function stopARAudio() {
+  if (window._audio) {
+    if (window._audio.paused) {
+      window._audio.play().catch(e => console.warn(e));
+      document.getElementById('ar-audio-btn').textContent = '⏸ Audio';
+    } else {
+      window._audio.pause();
+      document.getElementById('ar-audio-btn').textContent = '▶ Audio';
+    }
+  }
+}
+// ── Analytics ────────────────────────────────────────────────────────
+// Silent event logging — never throws, never affects the trail experience.
+const ANALYTICS_ENDPOINT = 'https://streetsceal.ie/analytics/event';
+const TRAIL_ID = 'diaspora-trail';
+
+function logEvent(type, stop) {
+  const body = { type, trail: TRAIL_ID };
+  if (stop) body.stop = stop;
+  fetch(ANALYTICS_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    keepalive: true
+  }).catch(() => {});
+}
+
+// Log page load immediately
+logEvent('page');
+
+</script>
+
+</body>
+</html>

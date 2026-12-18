@@ -264,21 +264,21 @@
 
 <section class="trails" id="trails">
   <div class="trails__head">
-    <h2>Three trails, one town — and growing</h2>
-    <p>StreetScéal is designed to travel. The platform hosts trails in Drogheda, Ireland — with Madrid, Spain coming in 2027.</p>
+    <h2>Trails that cross borders</h2>
+    <p>StreetScéal places unheard voices back in the streets that shaped them — starting in Drogheda, Ireland, and expanding to Madrid, Spain in 2027.</p>
   </div>
   <div class="trails__grid">
     <div class="trailcard">
-      <h3>Town Trail</h3>
-      <p>Wind through Drogheda's medieval streets, guided by the voices that shaped them.</p>
+      <h3>Drogheda — Live now</h3>
+      <p>Three walking trails through medieval streets, the Boyne Valley, and the diaspora stories of those who left.</p>
     </div>
     <div class="trailcard">
-      <h3>Diaspora Trail</h3>
-      <p>Trace the journeys of those who left Drogheda — and the echoes they left behind.</p>
+      <h3>Madrid — Coming 2027</h3>
+      <p>A new trail in Ciudad Universitaria, marking the centenary of Spain's first university city and the women who shaped it.</p>
     </div>
     <div class="trailcard">
-      <h3>Megalithic Trail</h3>
-      <p>Step into the Boyne Valley's ancient past, from passage tombs to standing stones.</p>
+      <h3>A platform designed to travel</h3>
+      <p>GPS-triggered audio, augmented reality, and spatial storytelling — built once, deployed anywhere.</p>
     </div>
   </div>
 </section>
@@ -317,7 +317,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (function(){
-  var map=L.map('europemap',{center:[48,-4],zoom:4,zoomControl:false,attributionControl:false,scrollWheelZoom:false,dragging:true,doubleClickZoom:false,touchZoom:true});
+  var map=L.map('europemap',{center:[47,-2],zoom:5,zoomControl:false,attributionControl:false,scrollWheelZoom:false,dragging:true,doubleClickZoom:false,touchZoom:true});
   L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc'}).addTo(map);
   L.control.attribution({prefix:false,position:'bottomright'}).addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright" style="color:#666">OpenStreetMap</a> &middot; <a href="https://www.openstreetmap.fr" style="color:#666">OSM France</a>').addTo(map);
   var g='#e8c547';

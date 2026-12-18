@@ -317,7 +317,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (function(){
-  var map=L.map('europemap',{center:[47,-2],zoom:5,zoomControl:false,attributionControl:false,scrollWheelZoom:false,dragging:true,doubleClickZoom:false,touchZoom:true});
+  var map=L.map('europemap',{center:[46,-2],zoom:5,zoomControl:false,attributionControl:false,scrollWheelZoom:false,dragging:true,doubleClickZoom:false,touchZoom:true});
   L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc'}).addTo(map);
   L.control.attribution({prefix:false,position:'bottomright'}).addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright" style="color:#666">OpenStreetMap</a> &middot; <a href="https://www.openstreetmap.fr" style="color:#666">OSM France</a>').addTo(map);
   var g='#e8c547';

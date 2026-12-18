@@ -91,7 +91,7 @@
     font-weight: 500;
   }
 
-  /* ---------- MAP (Leaflet) ---------- */
+  /* ---------- MAP (Google Maps) ---------- */
 
   .mapstage {
     position: relative;
@@ -112,27 +112,10 @@
     z-index: 0;
   }
 
-  .leaflet-tile-pane {
-    filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7);
+  @keyframes gmap-pulse {
+    0%   { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%,-50%) scale(3.5); opacity: 0; }
   }
-
-  @keyframes leaflet-pulse {
-    0%   { transform: scale(1); opacity: 1; }
-    100% { transform: scale(3.5); opacity: 0; }
-  }
-
-  .pin-tooltip {
-    background: rgba(13,13,26,0.88) !important;
-    color: #f0ece2 !important;
-    border: 1px solid #3a3a5c !important;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
-    font-size: 13px !important;
-    text-align: center;
-    padding: 6px 12px !important;
-    border-radius: 6px !important;
-  }
-  .pin-tooltip strong { color: #e8c547; font-weight: 600; }
-  .pin-tooltip::before { border-top-color: rgba(13,13,26,0.88) !important; }
 
   @media (max-width: 480px) {
     #europemap { height: 300px !important; }
@@ -233,13 +216,7 @@
   }
   .site-footer a:hover { text-decoration: underline; }
 
-  @media (max-width: 480px) {
-    .pin__label--live { font-size: 20px; }
-    .pin__sub { font-size: 12px; }
-    .pin__label--future { font-size: 15px; }
-  }
 </style>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 </head>
 <body>
 
@@ -314,23 +291,76 @@
 
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-(function(){
-  var map=L.map('europemap',{center:[47,-3],zoom:4,zoomControl:false,attributionControl:false,scrollWheelZoom:false,dragging:true,doubleClickZoom:false,touchZoom:true});
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
-  L.control.attribution({prefix:false,position:'bottomright'}).addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright" style="color:#666">OpenStreetMap</a>').addTo(map);
-  var g='#e8c547';
-  var liveIcon=L.divIcon({className:'',html:'<div style="position:relative;width:40px;height:40px"><div style="position:absolute;top:50%;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;background:'+g+';border-radius:50%;z-index:2;box-shadow:0 0 8px '+g+'44"></div><div style="position:absolute;top:50%;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid '+g+';border-radius:50%;animation:leaflet-pulse 2.4s ease-out infinite;z-index:1"></div></div>',iconSize:[40,40],iconAnchor:[20,20]});
-  var futureIcon=L.divIcon({className:'',html:'<div style="position:relative;width:40px;height:40px"><div style="position:absolute;top:50%;left:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:'+g+'88;border-radius:50%;z-index:2"></div></div>',iconSize:[40,40],iconAnchor:[20,20]});
-  var drogheda=L.marker([53.7179,-6.3561],{icon:liveIcon}).addTo(map);
-  drogheda.bindTooltip('<strong>Drogheda</strong><br>Live now',{permanent:true,direction:'top',offset:[0,-18],className:'pin-tooltip'});
-  drogheda.on('click',function(){window.open('https://drogheda.streetsceal.ie','_blank');});
-  drogheda.getElement().style.cursor='pointer';
-  var madrid=L.marker([40.4530,-3.7282],{icon:futureIcon}).addTo(map);
-  madrid.bindTooltip('<strong>Madrid</strong><br>Coming 2027',{permanent:true,direction:'top',offset:[0,-14],className:'pin-tooltip'});
-})();
+function initEuropeMap(){
+  var map=new google.maps.Map(document.getElementById('europemap'),{
+    center:{lat:47,lng:-3},
+    zoom:4,
+    zoomControl:false,
+    mapTypeControl:false,
+    streetViewControl:false,
+    fullscreenControl:false,
+    scrollwheel:false,
+    gestureHandling:'cooperative',
+    styles:[
+      {elementType:'geometry',stylers:[{color:'#efe7d3'}]},
+      {elementType:'labels.text.stroke',stylers:[{color:'#efe7d3'}]},
+      {elementType:'labels.text.fill',stylers:[{color:'#4a4238'}]},
+      {featureType:'administrative.locality',elementType:'labels.text.fill',stylers:[{color:'#b5583a'}]},
+      {featureType:'poi',elementType:'labels.text.fill',stylers:[{color:'#6b6255'}]},
+      {featureType:'poi.park',elementType:'geometry',stylers:[{color:'#d6e2c7'}]},
+      {featureType:'poi.park',elementType:'labels.text.fill',stylers:[{color:'#4d6b42'}]},
+      {featureType:'road',elementType:'geometry',stylers:[{color:'#f6efd9'}]},
+      {featureType:'road',elementType:'geometry.stroke',stylers:[{color:'#e8dcbd'}]},
+      {featureType:'road',elementType:'labels.text.fill',stylers:[{color:'#8a7457'}]},
+      {featureType:'road.highway',elementType:'geometry',stylers:[{color:'#d9bf95'}]},
+      {featureType:'road.highway',elementType:'geometry.stroke',stylers:[{color:'#c7a672'}]},
+      {featureType:'road.highway',elementType:'labels.text.fill',stylers:[{color:'#4a3520'}]},
+      {featureType:'transit',elementType:'geometry',stylers:[{color:'#e0d6b8'}]},
+      {featureType:'transit.station',elementType:'labels.text.fill',stylers:[{color:'#6b6255'}]},
+      {featureType:'water',elementType:'geometry',stylers:[{color:'#9dc2bd'}]},
+      {featureType:'water',elementType:'labels.text.fill',stylers:[{color:'#2f5f5a'}]},
+      {featureType:'water',elementType:'labels.text.stroke',stylers:[{color:'#9dc2bd'}]}
+    ]
+  });
+
+  /* ── Drogheda pin (pulsing, clickable) ─────────────────── */
+  var droghedaPos={lat:53.7179,lng:-6.3561};
+  new google.maps.Marker({
+    position:droghedaPos,map:map,
+    icon:{path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:'#e8c547',fillOpacity:1,strokeColor:'#e8c547',strokeWeight:2},
+    zIndex:2,title:'Drogheda — Live now'
+  }).addListener('click',function(){window.open('https://drogheda.streetsceal.ie','_blank');});
+
+  /* pulse ring overlay */
+  var pulseDiv=document.createElement('div');
+  pulseDiv.style.cssText='position:absolute;width:16px;height:16px;border:2px solid #e8c547;border-radius:50%;animation:gmap-pulse 2.4s ease-out infinite;pointer-events:none;';
+  var PulseOverlay=function(){this.div_=pulseDiv;};
+  PulseOverlay.prototype=new google.maps.OverlayView();
+  PulseOverlay.prototype.onAdd=function(){this.getPanes().overlayMouseTarget.appendChild(this.div_);};
+  PulseOverlay.prototype.draw=function(){var p=this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(droghedaPos));this.div_.style.left=p.x+'px';this.div_.style.top=p.y+'px';};
+  PulseOverlay.prototype.onRemove=function(){this.div_.parentNode&&this.div_.parentNode.removeChild(this.div_);};
+  new PulseOverlay().setMap(map);
+
+  /* Drogheda label */
+  var DLabel=function(pos,html){this.pos_=pos;this.html_=html;};
+  DLabel.prototype=new google.maps.OverlayView();
+  DLabel.prototype.onAdd=function(){var d=document.createElement('div');d.innerHTML=this.html_;d.style.cssText='position:absolute;transform:translate(-50%,-100%);background:rgba(13,13,26,0.88);color:#f0ece2;border:1px solid #3a3a5c;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:13px;text-align:center;padding:6px 12px;border-radius:6px;white-space:nowrap;pointer-events:none;';this.div_=d;this.getPanes().overlayMouseTarget.appendChild(d);};
+  DLabel.prototype.draw=function(){var p=this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(this.pos_));this.div_.style.left=p.x+'px';this.div_.style.top=(p.y-22)+'px';};
+  DLabel.prototype.onRemove=function(){this.div_.parentNode&&this.div_.parentNode.removeChild(this.div_);};
+  new DLabel(droghedaPos,'<strong style="color:#e8c547">Drogheda</strong><br>Live now').setMap(map);
+
+  /* ── Madrid pin (static, coming 2027) ──────────────────── */
+  var madridPos={lat:40.4530,lng:-3.7282};
+  new google.maps.Marker({
+    position:madridPos,map:map,
+    icon:{path:google.maps.SymbolPath.CIRCLE,scale:6,fillColor:'#e8c547',fillOpacity:0.5,strokeColor:'#e8c547',strokeWeight:1},
+    zIndex:1,title:'Madrid — Coming 2027'
+  });
+  new DLabel(madridPos,'<strong style="color:#e8c547">Madrid</strong><br>Coming 2027').setMap(map);
+}
 </script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyASmpOeRPerSlZ7WcyEo_ecdFEAd4pIP3E&callback=initEuropeMap" async defer></script>
 
 </body>
 </html>

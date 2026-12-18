@@ -1,30 +1,32 @@
-# StreetScéal — Drogheda
+# StreetScéal
 
-*Street Story — a distributed, open-ended audio-visual artwork embedded in the streets of Drogheda, Co. Louth*
+*Street Story — a GPS and augmented-reality audio walking trail platform, placing unheard voices back in the places that shaped them.*
 
 **Artist:** Claire Fitch
-**Live:** [streetsceal.ie](https://streetsceal.ie) · **Drogheda trails:** [drogheda.streetsceal.ie](https://drogheda.streetsceal.ie)
+**Live:** [streetsceal.ie](https://streetsceal.ie) · [streetsceal.com](https://streetsceal.com) · **Drogheda trails:** [drogheda.streetsceal.ie](https://drogheda.streetsceal.ie)
 **Medium:** Web AR, oral history, archival audio, GPS-triggered sound, sonic art, storytelling.
 
 ---
 
 ## About
 
-StreetScéal — street story — surfaces the voices, histories, and memories held in the streets, buildings, and public spaces of Irish towns. Accessible to anyone with a smartphone, from any point in town, it returns stories to the places they belong.
+StreetScéal — street story — surfaces the voices, histories, and memories held in the streets, buildings, and public spaces of towns and cities across Europe. Accessible to anyone with a smartphone, it returns stories to the places they belong.
 
-There is no fixed start. No designated route. No end date. The work grows over time as new voices, archive sources, and community contributions are added, and as new towns join the platform. Presence in the town itself is the only entry requirement.
+There is no fixed start. No designated route. No end date. The work grows over time as new voices, archive sources, and community contributions are added, and as new locations join the platform. Presence in the place itself is the only entry requirement.
 
-No app download required. Open [streetsceal.ie](https://streetsceal.ie) to see which towns are live, or go straight to [drogheda.streetsceal.ie](https://drogheda.streetsceal.ie) on any modern smartphone and walk.
+No app download required. Open [streetsceal.ie](https://streetsceal.ie) to see which locations are live, or go straight to [drogheda.streetsceal.ie](https://drogheda.streetsceal.ie) on any modern smartphone and walk.
 
-**StreetScéal is a multi-town platform.** `streetsceal.ie` is the island-wide home — a map of every town the project has reached or hopes to reach next. Drogheda is the first town live on the platform, at its own subdomain, `drogheda.streetsceal.ie`. Every future town follows the same pattern: its own subdomain, its own set of trails, sharing the same underlying GPS, AR, and audio infrastructure documented here.
+**StreetScéal is a multi-location platform.** `streetsceal.ie` / `streetsceal.com` is the European home — a styled map showing every location the project has reached or is heading to next. Drogheda is the first location live on the platform, at its own subdomain, `drogheda.streetsceal.ie`. Madrid, Spain is confirmed for 2027, as part of the WOVEN project (Women's Overlooked Voices in European Narratives) — a CERV EU remembrance initiative marking the centenary of Ciudad Universitaria. Every future location follows the same pattern: its own subdomain, its own set of trails, sharing the same underlying GPS, AR, and audio infrastructure documented here.
 
 ---
 
-## Trails
+## Current locations
+
+### Drogheda, Ireland — Live
 
 Drogheda is structured as interlocking trails, each with its own stops, audio character, and geographic reach, all sharing the same platform, GPS, and AR infrastructure.
 
-### The Town Trail · *Live*
+#### The Town Trail · *Live*
 Voices, memories, everyday life — the Drogheda that people remember.
 
 | Stop | Location | Era |
@@ -36,7 +38,7 @@ Voices, memories, everyday life — the Drogheda that people remember.
 | St Peter's Church | West Street, Drogheda | 1921–present |
 | The Quayside ↗ | West Gate / River Boyne | 18th–20th century |
 
-### The Plunkett Trail · *In development*
+#### The Plunkett Trail · *In development*
 A martyr's journey across Europe — from Drogheda to Ghent, Rome, London and beyond. Fully built and content-complete; not yet part of the public-facing trail selection while the platform's initial funding focus centres on fewer, more established trails. The page remains live for direct reference and can be reintroduced at any time.
 
 | Stop | Location | Era |
@@ -50,7 +52,7 @@ A martyr's journey across Europe — from Drogheda to Ghent, Rome, London and be
 | Tyburn | London, England | 1 July 1681 |
 | Benedictine Monastery | Lamspringe, Germany | 1683–1883 |
 
-### The Diaspora Trail · *Live*
+#### The Diaspora Trail · *Live*
 Drogheda to Liverpool, Bordeaux and beyond — following the routes of those who left.
 
 | Stop | Location | Era |
@@ -61,7 +63,7 @@ Drogheda to Liverpool, Bordeaux and beyond — following the routes of those who
 | Irish College, Bordeaux | Rue du Hâ, Bordeaux, France | 1603–18th century |
 | Quai des Chartrons | Bordeaux, France | 18th century–present |
 
-### The Megalithic Trail · *Live*
+#### The Megalithic Trail · *Live*
 Five thousand years of continuous human presence — Newgrange, Knowth, Dowth, Fourknocks, Tara, and Loughcrew.
 
 | Stop | Location | Era |
@@ -74,8 +76,6 @@ Five thousand years of continuous human presence — Newgrange, Knowth, Dowth, F
 | Hill of Tara | Co. Meath | Neolithic–medieval |
 | Loughcrew | Oldcastle, Co. Meath | c. 3300 BC |
 
----
-
 **Linking stops** — shared locations connect the live trails into a single fabric:
 
 - **The Quayside** — the departure point; links Town Trail to Diaspora Trail
@@ -85,45 +85,72 @@ St Peter's Church and Loughcrew also connect to the Plunkett Trail's own stops, 
 
 The ↗ symbol denotes an active linking stop between two currently live trails.
 
+### Madrid, Spain — Coming 2027
+
+A new trail in Ciudad Universitaria, marking the centenary of Spain's first university city and the women who shaped it. Developed in collaboration with Universidad Complutense de Madrid as part of the WOVEN project, funded through the EU CERV (Citizens, Equality, Rights and Values) programme.
+
 ---
 
 ## How it works
 
 A visitor opens [drogheda.streetsceal.ie](https://drogheda.streetsceal.ie) on any modern smartphone. They choose a trail. As they move through the town (or across Europe for the Plunkett Trail), GPS proximity unlocks the stories nearest to them. At each location, pointing the camera at the designated image, building, or object launches an augmented layer of audio and visual content anchored to that surface.
 
-The stack is entirely open source and self-hosted:
+---
+
+## Technical stack
 
 - [MindAR.js](https://hiukim.github.io/mind-ar-js-doc/) — browser-based image tracking
 - [A-Frame](https://aframe.io) — WebXR scene rendering
 - Web Geolocation API — GPS proximity detection
 - HTML5 / Web Audio API, Audiokinetic Wwise (Web) — audio playback and interactive sound
-- GitHub Pages + Cloudflare Workers — free, open hosting with host-based routing across towns
+- Google Maps JavaScript API — styled maps on landing page and trail apps
+- GitHub Pages + Cloudflare Workers — hosting with host-based routing across locations
+- Cloudflare DNS — manages `streetsceal.ie` (registrar: id.ie) and `streetsceal.com` (registrar: Cloudflare)
+
+---
+
+## Infrastructure
+
+### Domains
+
+| Domain | Purpose | Registrar |
+|--------|---------|-----------|
+| `streetsceal.ie` | Primary domain, GitHub Pages custom domain | id.ie |
+| `streetsceal.com` | Secondary domain, CNAME → streetsceal.ie via Cloudflare | Cloudflare |
+| `drogheda.streetsceal.ie` | Drogheda trails (routed by Worker to `/drogheda` folder) | — |
+
+Both domains serve the same site. The Cloudflare Worker rewrites all hostnames to `streetsceal.ie` for the GitHub Pages fetch, so the Worker code doesn't need updating when new domains are added — only DNS and API key referrer restrictions.
+
+### Cloudflare Worker
+
+`streetsceal-coi-worker.js` handles:
+- **Host-based routing** — maps subdomains (e.g. `drogheda.streetsceal.ie`) to their repo subfolder
+- **Cross-origin isolation headers** — required by Wwise Web SDK (SharedArrayBuffer)
+- Works identically for `.ie` and `.com` traffic without code changes
 
 ---
 
 ## Repository structure
 
-This repository (`streetsceal-drogheda`) serves the entire platform — the island-wide landing page at the root, and Drogheda's trails in their own subfolder. Every future town follows the same pattern: its own subfolder, its own DNS record, and one line in the Cloudflare Worker's routing table.
-
 ```
 streetsceal-drogheda/
-├── index.html                      # streetsceal.ie — island-wide landing page (map, town selector)
+├── index.html                      # streetsceal.ie — landing page (styled Google Map, location pins)
 ├── CNAME                           # Custom domain: streetsceal.ie
-├── streetsceal-coi-worker.js       # Cloudflare Worker — host-based routing + cross-origin isolation headers
+├── streetsceal-coi-worker.js       # Cloudflare Worker — host-based routing + COOP/COEP headers
 ├── streetsceal-analytics-worker.js # Cloudflare Worker — analytics endpoint (separate route/service)
 ├── analytics-report.html           # Password-protected analytics dashboard
 ├── virtual-visit.html              # Prototype — Street View + archive photo overlay (not yet linked publicly)
 │
-└── drogheda/                       # drogheda.streetsceal.ie — everything specific to this town
-    ├── map.html                    # Trail picker / interactive map (loads at the bare subdomain)
+└── drogheda/                       # drogheda.streetsceal.ie — everything specific to this location
+    ├── map.html                    # Trail picker / interactive map
     ├── trails.json                 # Trail + stop data consumed by map.html
     ├── town-trail.html             # Town Trail
-    ├── plunkett-trail.html         # Plunkett Trail (in development — see above)
+    ├── plunkett-trail.html         # Plunkett Trail (in development)
     ├── diaspora-trail.html         # Diaspora Trail
     ├── megalithic-trail.html       # Megalithic Trail
     ├── plunkett-ar.html            # Shared Oliver Plunkett AR/lip-sync encounter
-    ├── alignment-preview.html      # Dev tool — AR mouth-shape alignment testing, not part of the live site
-    ├── aframe.min.js               # Local A-Frame copy (used by town-trail.html for Wwise integration)
+    ├── alignment-preview.html      # Dev tool — AR mouth-shape alignment testing
+    ├── aframe.min.js               # Local A-Frame copy (Wwise integration)
     ├── StreetScealTest.js/.wasm/.data, WwiseAudioWorklet.processor.js  # Wwise Web audio engine build
     ├── targets/                    # MindAR .mind files (one per AR image target)
     ├── audio/                      # Archive recordings and soundscapes
@@ -133,26 +160,27 @@ streetsceal-drogheda/
 
 ---
 
-## Adding a new stop (to an existing town)
+## Adding a new stop (to an existing location)
 
 1. **Choose a target** — a historical photograph, plaque, mural, or building facade with sufficient visual detail for image tracking
 2. **Photograph it** — straight on, even lighting, distinctive architectural detail filling the frame
-3. **Compile the `.mind` file** — upload the target image to the [MindAR compiler](https://hiukim.github.io/mind-ar-js-doc/tools/compile), download and place in `drogheda/targets/`
-4. **Prepare audio** — export as `.mp3` or `.wav`, place in `drogheda/audio/`
+3. **Compile the `.mind` file** — upload the target image to the [MindAR compiler](https://hiukim.github.io/mind-ar-js-doc/tools/compile), download and place in `<location>/targets/`
+4. **Prepare audio** — export as `.mp3` or `.wav`, place in `<location>/audio/`
 5. **Add to the relevant trail HTML file** — add an entry to the `STOPS` array with coordinates, content text, and file paths
 6. **Update `trails.json`** — add the matching entry so it appears on `map.html`
 7. **Deploy** — push to GitHub; GitHub Pages builds automatically
 
 ---
 
-## Adding a new town
+## Adding a new location
 
-Each new town is a self-contained folder in this same repository, sharing the landing page, Workers, and hosting — not a separate repo or site. Full step-by-step instructions (repo restructure, DNS, Worker configuration, testing checklist, and the gotchas discovered building Drogheda) live in `StreetSceal_Town_Replication_Guide.docx`. In short:
+Each new location is a self-contained folder in this same repository, sharing the landing page, Workers, and hosting — not a separate repo or site. Full step-by-step instructions (repo restructure, DNS, Worker configuration, testing checklist, and the gotchas discovered building Drogheda) live in `StreetSceal_Town_Replication_Guide.docx`. In short:
 
-1. New folder at the repo root (e.g. `athlone/`), following the same internal structure as `drogheda/`
-2. New CNAME record in Cloudflare for the town's subdomain, proxied
+1. New folder at the repo root (e.g. `madrid/`), following the same internal structure as `drogheda/`
+2. New CNAME record in Cloudflare for the location's subdomain, proxied
 3. One new entry in `TOWN_HOSTS` in `streetsceal-coi-worker.js`
-4. Add the town's live pin to `index.html`'s map
+4. Add the location's pin to `index.html`'s Google Map
+5. Add `*.streetsceal.ie/*` and `*.streetsceal.com/*` patterns to the Google Maps API key referrer restrictions
 
 ---
 
@@ -161,9 +189,17 @@ Each new town is a self-contained folder in this same repository, sharing the la
 | Year | Development |
 |------|-------------|
 | 2020 | *Populated Solitude* commissioned for Culture Night 2020. First work: *On A Summer Morning In 1963*, an audio response to Paul Murphy's account of meeting Brendan Behan at the White Horse Hotel |
-| 2021 | Seed funding awarded by Droichead Arts, Drogheda|
+| 2021 | Seed funding awarded by Droichead Arts, Drogheda |
 | 2022 | Expanded to a four-stop audio walk deployed via the ECHOES GPS-triggered sound walk app. New work *Connolly's Shop* developed from Louth County Archives oral history recordings |
-| 2026 | *StreetScéal* — Web AR iteration. GPS + image tracking, self-hosted on GitHub Pages, no app required. Multi-town platform launched with Drogheda as the first live town; Town Trail, Diaspora Trail, and Megalithic Trail public, with the Plunkett Trail complete and held for a future release |
+| 2026 | *StreetScéal* — Web AR iteration. GPS + image tracking, self-hosted on GitHub Pages, no app required. Multi-location platform launched with Drogheda as the first live location; Town Trail, Diaspora Trail, and Megalithic Trail public, with the Plunkett Trail complete and held for a future release. Platform reframed from Ireland to Europe, with Madrid confirmed for 2027 |
+
+---
+
+## WOVEN — EU CERV Remembrance
+
+StreetScéal is the platform for **WOVEN** (Women's Overlooked Voices in European Narratives), a project under the EU CERV (Citizens, Equality, Rights and Values) programme. WOVEN explores women's roles in democratic transitions — Ireland 1919–1923 and Spain's Republic to Transición — through GPS-triggered sonic walking trails in Drogheda and Madrid.
+
+**Consortium:** DkIT (coordinator) · Equality Strategies Ltd · Universidad Complutense de Madrid
 
 ---
 
@@ -194,5 +230,7 @@ Martina Murray is a historian, writer, and author based in Co. Louth. She is a c
 ## Licence
 
 Audio content and archival material is subject to the terms of the originating collections. Code is available under MIT licence. Please contact the artist for use of audio content.
+
+StreetScéal is a registered business name of a partnership between Claire Fitch and Martina Murray. Registered business name no. 794278.
 
 © StreetScéal, 2026. All rights reserved.

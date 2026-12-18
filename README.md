@@ -3,7 +3,7 @@
 *Street Story — a GPS and augmented-reality audio walking trail platform, placing unheard voices back in the places that shaped them.*
 
 **Artist:** Claire Fitch
-**Live:** [streetsceal.ie](https://streetsceal.ie) · [streetsceal.com](https://streetsceal.com) · **Drogheda trails:** [drogheda.streetsceal.ie](https://drogheda.streetsceal.ie)
+**Live:** [streetsceal.ie](https://streetsceal.ie) · [streetsceal.com](https://streetsceal.com) · **Drogheda trails:** [drogheda.streetsceal.ie](https://drogheda.streetsceal.ie) · [drogheda.streetsceal.com](https://drogheda.streetsceal.com)
 **Medium:** Web AR, oral history, archival audio, GPS-triggered sound, sonic art, storytelling.
 
 ---

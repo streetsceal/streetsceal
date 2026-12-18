@@ -174,12 +174,12 @@ streetsceal-drogheda/
 
 ## Adding a new location
 
-Each new location is a self-contained folder in this same repository, sharing the landing page, Workers, and hosting — not a separate repo or site. Full step-by-step instructions (repo restructure, DNS, Worker configuration, testing checklist, and the gotchas discovered building Drogheda) live in `StreetSceal_Town_Replication_Guide.docx`. In short:
+Each new location gets its own repository under the [streetsceal](https://github.com/streetsceal) GitHub organisation (e.g. `streetsceal-madrid`), following the same internal structure as this one. The landing page, Cloudflare Workers, and shared infrastructure remain in this repository (`streetsceal-drogheda`). Full step-by-step instructions (DNS, Worker configuration, testing checklist, and the gotchas discovered building Drogheda) live in `StreetSceal_Town_Replication_Guide.docx`. In short:
 
-1. New folder at the repo root (e.g. `madrid/`), following the same internal structure as `drogheda/`
+1. New repository under the `streetsceal` organisation (e.g. `streetsceal-madrid`)
 2. New CNAME record in Cloudflare for the location's subdomain, proxied
-3. One new entry in `TOWN_HOSTS` in `streetsceal-coi-worker.js`
-4. Add the location's pin to `index.html`'s Google Map
+3. One new entry in `TOWN_HOSTS` in `streetsceal-coi-worker.js` (this repo)
+4. Add the location's pin to `index.html`'s Google Map (this repo)
 5. Add `*.streetsceal.ie/*` and `*.streetsceal.com/*` patterns to the Google Maps API key referrer restrictions
 
 ---

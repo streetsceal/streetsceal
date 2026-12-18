@@ -294,7 +294,7 @@
 <script>
 function initEuropeMap(){
   var map=new google.maps.Map(document.getElementById('europemap'),{
-    center:{lat: window.innerWidth<=480 ? 46 : 47, lng:-3},
+    center:{lat:47,lng:-3},
     zoom:4,
     zoomControl:false,
     mapTypeControl:false,
@@ -347,8 +347,8 @@ function initEuropeMap(){
   /* Drogheda label */
   var DLabel=function(pos,html){this.pos_=pos;this.html_=html;};
   DLabel.prototype=new google.maps.OverlayView();
-  DLabel.prototype.onAdd=function(){var d=document.createElement('div');d.innerHTML=this.html_;d.style.cssText='position:absolute;transform:translate(-50%,-100%);background:rgba(13,13,26,0.88);color:#f0ece2;border:1px solid #3a3a5c;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:13px;text-align:center;padding:6px 12px;border-radius:6px;white-space:nowrap;pointer-events:none;';this.div_=d;this.getPanes().overlayMouseTarget.appendChild(d);};
-  DLabel.prototype.draw=function(){var p=this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(this.pos_));this.div_.style.left=p.x+'px';this.div_.style.top=(p.y-22)+'px';};
+  DLabel.prototype.onAdd=function(){var d=document.createElement('div');d.innerHTML=this.html_;d.style.cssText='position:absolute;transform:translate(-50%,0);background:rgba(13,13,26,0.88);color:#f0ece2;border:1px solid #3a3a5c;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:13px;text-align:center;padding:6px 12px;border-radius:6px;white-space:nowrap;pointer-events:none;';this.div_=d;this.getPanes().overlayMouseTarget.appendChild(d);};
+  DLabel.prototype.draw=function(){var p=this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(this.pos_));this.div_.style.left=p.x+'px';this.div_.style.top=(p.y+14)+'px';};
   DLabel.prototype.onRemove=function(){this.div_.parentNode&&this.div_.parentNode.removeChild(this.div_);};
   new DLabel(droghedaPos,'<strong style="color:#e8c547">Drogheda</strong><br>Live now').setMap(map);
 

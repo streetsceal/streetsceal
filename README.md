@@ -133,7 +133,7 @@ Both domains serve the same site. The Cloudflare Worker rewrites all hostnames t
 ## Repository structure
 
 ```
-streetsceal-drogheda/
+streetsceal/
 ├── index.html                      # streetsceal.ie — landing page (styled Google Map, location pins)
 ├── CNAME                           # Custom domain: streetsceal.ie
 ├── streetsceal-coi-worker.js       # Cloudflare Worker — host-based routing + COOP/COEP headers
@@ -174,12 +174,12 @@ streetsceal-drogheda/
 
 ## Adding a new location
 
-Each new location gets its own repository under the [streetsceal](https://github.com/streetsceal) GitHub organisation (e.g. `streetsceal-madrid`), following the same internal structure as this one. The landing page, Cloudflare Workers, and shared infrastructure remain in this repository (`streetsceal-drogheda`). Full step-by-step instructions (DNS, Worker configuration, testing checklist, and the gotchas discovered building Drogheda) live in `StreetSceal_Town_Replication_Guide.docx`. In short:
+This repository ([streetsceal/streetsceal](https://github.com/streetsceal/streetsceal)) is the central platform repo. It holds the shared infrastructure — landing page, Cloudflare Workers, documentation — and a subfolder for each location. `drogheda/` is the first. To add a new location, create a new subfolder in this repo following the same structure as `drogheda/`. Full step-by-step instructions (DNS, Worker configuration, testing checklist, and the gotchas discovered building Drogheda) live in `StreetSceal_Town_Replication_Guide.docx`. In short:
 
-1. New repository under the `streetsceal` organisation (e.g. `streetsceal-madrid`)
+1. New folder at the repo root (e.g. `madrid/`), following the same internal structure as `drogheda/`
 2. New CNAME record in Cloudflare for the location's subdomain, proxied
-3. One new entry in `TOWN_HOSTS` in `streetsceal-coi-worker.js` (this repo)
-4. Add the location's pin to `index.html`'s Google Map (this repo)
+3. One new entry in `TOWN_HOSTS` in `streetsceal-coi-worker.js`
+4. Add the location's pin to `index.html`'s Google Map
 5. Add `*.streetsceal.ie/*` and `*.streetsceal.com/*` patterns to the Google Maps API key referrer restrictions
 
 ---

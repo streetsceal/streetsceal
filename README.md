@@ -93,7 +93,7 @@ A new trail in Ciudad Universitaria, marking the centenary of Spain's first univ
 
 ## How it works
 
-A visitor opens [drogheda.streetsceal.ie](https://drogheda.streetsceal.ie) on any modern smartphone. They choose a trail. As they move through the town (or across Europe for the Plunkett Trail), GPS proximity unlocks the stories nearest to them. At each location, pointing the camera at the designated image, building, or object launches an augmented layer of audio and visual content anchored to that surface.
+A visitor opens [drogheda.streetsceal.ie](https://drogheda.streetsceal.ie) / [drogheda.streetsceal.com](https://drogheda.streetsceal.com) on any modern smartphone. They choose a trail. As they move through the town (or across Europe for the Plunkett Trail), GPS proximity unlocks the stories nearest to them. At each location, pointing the camera at the designated image, building, or object launches an augmented layer of audio and visual content anchored to that surface.
 
 ---
 

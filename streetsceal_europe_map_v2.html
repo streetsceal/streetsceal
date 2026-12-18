@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreetScéal — Europe Map Replacement (Leaflet)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--bg:#0d0d1a;--surface:#1a1a2e;--muted:#3a3a5c;--text:#f0ece2;--accent:#e8c547;--ff:'Inter',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);font-family:var(--ff);padding:1.5rem;line-height:1.6}
+.instructions{max-width:680px;margin:0 auto 2rem}
+.instructions h1{font-size:1.3rem;margin-bottom:.75rem;color:var(--accent)}
+.instructions h2{font-size:1rem;margin:1.5rem 0 .5rem;color:var(--accent);opacity:.8}
+.instructions p,.instructions li{font-size:.85rem;color:var(--text);opacity:.85}
+.instructions code{background:var(--surface);padding:.15em .4em;border-radius:3px;font-size:.8rem}
+.instructions pre{background:var(--surface);padding:1rem;border-radius:6px;font-size:.75rem;overflow-x:auto;margin:.75rem 0;white-space:pre-wrap;word-break:break-all}
+.preview{max-width:720px;margin:0 auto}
+.preview h2{font-size:.9rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:1rem;text-align:center}
+.leaflet-tile-pane{filter:brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7)}
+@keyframes leaflet-pulse{0%{transform:scale(1);opacity:1}100%{transform:scale(3.5);opacity:0}}
+.pin-tooltip{background:rgba(13,13,26,.88)!important;color:#f0ece2!important;border:1px solid #3a3a5c!important;font-family:'Inter',system-ui,sans-serif!important;font-size:13px!important;text-align:center;padding:6px 12px!important;border-radius:6px!important}
+.pin-tooltip strong{color:#e8c547;font-weight:600}
+.pin-tooltip::before{border-top-color:rgba(13,13,26,.88)!important}
+#europemap{z-index:0;border-radius:8px;overflow:hidden}
+@media(max-width:480px){#europemap{height:300px!important}}
+</style>
+</head>
+<body>
+<div class="instructions">
+  <h1>Europe Map — Leaflet (Two Pins)</h1>
+  <p>Drogheda (live, pulsing, clickable) and Madrid (coming 2027). Free OpenStreetMap tiles with CSS dark filter — no API key.</p>
+  <h2>Integration steps</h2>
+  <p>1. Add the Leaflet CSS to <code>&lt;head&gt;</code>. 2. Replace <code>&lt;div class="mapstage"&gt;</code>, the toast <code>&lt;div&gt;</code> and toast <code>&lt;script&gt;</code> with the map code below. 3. Add the dark-tile filter, pulse animation and tooltip CSS. 4. Delete the old SVG and toast JS. Full integration code is embedded in the preview source.</p>
+</div>
+<div class="preview">
+  <h2>Live Preview</h2>
+  <div id="europemap" style="width:100%;height:420px"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+  var map=L.map('europemap',{center:[48,-4],zoom:4,zoomControl:false,attributionControl:false,scrollWheelZoom:false,dragging:true,doubleClickZoom:false,touchZoom:true});
+  L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc'}).addTo(map);
+  L.control.attribution({prefix:false,position:'bottomright'}).addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright" style="color:#666">OpenStreetMap</a> · <a href="https://www.openstreetmap.fr" style="color:#666">OSM France</a>').addTo(map);
+  var g='#e8c547';
+  var liveIcon=L.divIcon({className:'',html:'<div style="position:relative;width:40px;height:40px"><div style="position:absolute;top:50%;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;background:'+g+';border-radius:50%;z-index:2;box-shadow:0 0 8px '+g+'44"></div><div style="position:absolute;top:50%;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid '+g+';border-radius:50%;animation:leaflet-pulse 2.4s ease-out infinite;z-index:1"></div></div>',iconSize:[40,40],iconAnchor:[20,20]});
+  var futureIcon=L.divIcon({className:'',html:'<div style="position:relative;width:40px;height:40px"><div style="position:absolute;top:50%;left:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:'+g+'88;border-radius:50%;z-index:2"></div></div>',iconSize:[40,40],iconAnchor:[20,20]});
+  var drogheda=L.marker([53.7179,-6.3561],{icon:liveIcon}).addTo(map);
+  drogheda.bindTooltip('<strong>Drogheda</strong><br>Live now',{permanent:true,direction:'top',offset:[0,-18],className:'pin-tooltip'});
+  drogheda.on('click',function(){window.open('https://drogheda.streetsceal.ie','_blank');});
+  drogheda.getElement().style.cursor='pointer';
+  var madrid=L.marker([40.4530,-3.7282],{icon:futureIcon}).addTo(map);
+  madrid.bindTooltip('<strong>Madrid</strong><br>Coming 2027',{permanent:true,direction:'top',offset:[0,-14],className:'pin-tooltip'});
+})();
+</script>
+</body>
+</html>

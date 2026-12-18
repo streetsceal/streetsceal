@@ -294,7 +294,7 @@
 <script>
 function initEuropeMap(){
   var map=new google.maps.Map(document.getElementById('europemap'),{
-    center:{lat:47,lng:-3},
+    center:{lat: window.innerWidth<=480 ? 46 : 47, lng:-3},
     zoom:4,
     zoomControl:false,
     mapTypeControl:false,

@@ -16,7 +16,7 @@ There is no fixed start. No designated route. No end date. The work grows over t
 
 No app download required. Open [streetsceal.ie](https://streetsceal.ie) / [streetsceal.com](https://streetsceal.com) to see which locations are live, or go straight to [drogheda.streetsceal.ie](https://drogheda.streetsceal.ie) / [drogheda.streetsceal.com](https://drogheda.streetsceal.com) on any modern smartphone and walk.
 
-**StreetScéal is a multi-location platform.** `streetsceal.ie` / `streetsceal.com` is the European home — a styled map showing every location the project has reached or is heading to next. Drogheda is the first location live on the platform, at its own subdomain, `drogheda.streetsceal.ie` / `drogheda.streetsceal.com`. Madrid, Spain is planned for 2027, as part of a proposed CERV EU remembrance application — WOVEN (Women's Overlooked Voices in European Narratives) — which, if funded, would create new parallel trails in both Drogheda and Madrid, exploring women's roles in democratic transitions and marking the centenary of Ciudad Universitaria. Every future location follows the same pattern: its own subdomain, its own set of trails, sharing the same underlying GPS, AR, and audio infrastructure documented here.
+**StreetScéal is a multi-location platform.** `streetsceal.ie` / `streetsceal.com` is the European home — a styled map showing every location the project has reached or is heading to next. Drogheda is the first location live on the platform, at its own subdomain, `drogheda.streetsceal.ie` / `drogheda.streetsceal.com`. Madrid, Spain is planned for 2027, as part of a proposed CERV EU remembrance application — WOVEN (Women's Overlooked Voices in European Narratives) — which, if funded, would create new parallel trails in County Louth, Ireland and Madrid, Spain, exploring women's roles in democratic transitions and marking the centenary of Ciudad Universitaria. Every future location follows the same pattern: its own subdomain, its own set of trails, sharing the same underlying GPS, AR, and audio infrastructure documented here.
 
 ---
 
@@ -87,7 +87,7 @@ The ↗ symbol denotes an active linking stop between two currently live trails.
 
 ### Madrid, Spain — Coming 2027
 
-A proposed trail in Ciudad Universitaria, marking the centenary of Spain's first university city and the women who shaped it. Planned in collaboration with Universidad Complutense de Madrid as part of WOVEN (Women's Overlooked Voices in European Narratives) — a proposed CERV EU remembrance application, pending funding. If funded, a parallel new trail would also be developed in Drogheda exploring women's roles in Ireland's democratic transition (1919–1923).
+A proposed trail in Ciudad Universitaria, marking the centenary of Spain's first university city and the women who shaped it. Planned in collaboration with Universidad Complutense de Madrid as part of WOVEN (Women's Overlooked Voices in European Narratives) — a proposed CERV EU remembrance application, pending funding. If funded, a parallel new trail would also be developed in County Louth, Ireland, exploring women's roles in Ireland's democratic transition (1919–1923).
 
 ---
 
@@ -197,7 +197,7 @@ This repository ([streetsceal/streetsceal](https://github.com/streetsceal/street
 
 ## WOVEN — Proposed EU CERV Remembrance Application
 
-StreetScéal is the proposed platform for **WOVEN** (Women's Overlooked Voices in European Narratives), a CERV EU remembrance application currently under review. If funded, WOVEN would create new parallel trails in both Drogheda and Madrid, exploring women's roles in democratic transitions — Ireland 1919–1923 and Spain's Republic to Transición — through GPS-triggered sonic walking trails.
+StreetScéal is the proposed platform for **WOVEN** (Women's Overlooked Voices in European Narratives), a CERV EU remembrance application currently under review. If funded, WOVEN would create new parallel trails in County Louth, Ireland and Madrid, Spain, exploring women's roles in democratic transitions — Ireland 1919–1923 and Spain's Republic to Transición — through GPS-triggered sonic walking trails.
 
 **Consortium:** DkIT (coordinator) · Equality Strategies Ltd · Universidad Complutense de Madrid
 

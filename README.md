@@ -14,7 +14,7 @@ StreetScéal — street story — surfaces the voices, histories, and memories h
 
 There is no fixed start. No designated route. No end date. The work grows over time as new voices, archive sources, and community contributions are added, and as new locations join the platform. Presence in the place itself is the only entry requirement.
 
-No app download required. Open [streetsceal.ie](https://streetsceal.ie) to see which locations are live, or go straight to [drogheda.streetsceal.ie](https://drogheda.streetsceal.ie) / [drogheda.streetsceal.com](https://drogheda.streetsceal.com) on any modern smartphone and walk.
+No app download required. Open [streetsceal.ie](https://streetsceal.ie) / [streetsceal.com](https://streetsceal.com) to see which locations are live, or go straight to [drogheda.streetsceal.ie](https://drogheda.streetsceal.ie) / [drogheda.streetsceal.com](https://drogheda.streetsceal.com) on any modern smartphone and walk.
 
 **StreetScéal is a multi-location platform.** `streetsceal.ie` / `streetsceal.com` is the European home — a styled map showing every location the project has reached or is heading to next. Drogheda is the first location live on the platform, at its own subdomain, `drogheda.streetsceal.ie` / `drogheda.streetsceal.com`. Madrid, Spain is planned for 2027, as part of a proposed CERV EU remembrance application — WOVEN (Women's Overlooked Voices in European Narratives) — which, if funded, would mark the centenary of Ciudad Universitaria. Every future location follows the same pattern: its own subdomain, its own set of trails, sharing the same underlying GPS, AR, and audio infrastructure documented here.
 
